@@ -8,7 +8,7 @@
 공개 배포 URL은 없습니다. 검증된 로컬 시연 주소는 `http://127.0.0.1:18090/`입니다.
 
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/kezluno2621/busan-city-roulette?utm_source=readme&utm_medium=badge)
-
+<img width="11378" height="6330" alt="diagram" src="https://github.com/user-attachments/assets/80d20c95-3a5e-464e-88a4-16aa5cacc9cc" />
 ## 1. Project Overview
 
 여행자는 여러 사이트에서 장소, 지도, 대중교통 정보를 따로 찾아야 하고 목적지를
