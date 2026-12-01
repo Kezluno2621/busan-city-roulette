@@ -11,7 +11,13 @@
 - 여행 기록 작성과 회원별 PNG 업로드·다운로드
 - 공개 관광 데이터 수집·정규화·재수집 검증
 
+<<<<<<< HEAD
 ## 구조와 구현
+=======
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/kezluno2621/busan-city-roulette?utm_source=readme&utm_medium=badge)
+<img width="11378" height="6330" alt="diagram" src="https://github.com/user-attachments/assets/80d20c95-3a5e-464e-88a4-16aa5cacc9cc" />
+## 1. Project Overview
+>>>>>>> c64b64786d4afb75a6ddcf7efc6390ee59c55fe3
 
 Java 17, Spring Boot 3.5, Spring MVC, Thymeleaf, JavaScript, Gradle, Spring Data JPA, MySQL 8, Flyway를 사용합니다. Controller가 요청을 받고, Service가 업무 규칙을 처리하며, Repository가 DB를 조회합니다. 공개 화면과 회원 기능의 접근 제어는 Spring Security가 담당합니다.
 
