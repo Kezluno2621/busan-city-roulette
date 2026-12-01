@@ -55,7 +55,7 @@ class SavedCoursePageControllerTest {
                 .andExpect(content().string(containsString("감천문화마을")))
                 .andExpect(content().string(containsString("data-course-place")))
                 .andExpect(content().string(containsString("data-delete-dialog")))
-                .andExpect(content().string(containsString("실제 도로·도보·버스 이동 경로가 아닙니다")));
+                .andExpect(content().string(containsString("실제 이동 경로가 아닙니다.")));
     }
 
     @Test void staleVersionRendersCourseWithConflictGuidance() throws Exception {

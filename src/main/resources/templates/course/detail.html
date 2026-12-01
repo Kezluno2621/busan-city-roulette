@@ -58,20 +58,23 @@
                            th:text="${place.visitOrder == 1 and course.originName == '출발지 미지정'
                                ? place.category + ' · 코스 첫 방문 장소'
                                : place.category + ' · 이전 지점에서 직선 ' + #numbers.formatDecimal(place.distanceFromPreviousMeters, 0, 0) + 'm'}">정보</p>
-                        <p th:text="${'추천 점수 ' + place.recommendationScore + ' · 교통 ' + place.transitVerificationStatus}">상태</p>
+
+                        <p th:text="|추천 점수 ${place.recommendationScore}|">추천 점수</p>
                         <ul>
                             <li th:each="reason : ${place.recommendationReasons}" th:text="${reason}">이유</li>
                         </ul><a th:if="${place.placeId != null}" th:href="@{/places/{id}(id=${place.placeId})}">최신 장소 상세 보기</a>
                     </div>
                 </li>
             </ol>
-            <p class="map-disclaimer">장소 간 직선 연결 — 실제 도로·도보·버스 이동 경로가 아닙니다.</p>
+            <p class="map-disclaimer">장소 간 직선 연결 — 실제 이동 경로가 아닙니다.</p>
             <div id="saved-course-map" class="recommendation-map" aria-label="저장 코스 지도"></div>
         </section>
         <section class="panel">
             <h2>데이터 제한사항</h2>
             <ul>
-                <li th:each="limitation : ${course.dataLimitations}" th:text="${limitation}">제한사항</li>
+                <li th:each="limitation : ${course.dataLimitations}"
+                    th:unless="${#strings.contains(limitation, '교통') or #strings.contains(limitation, '버스')}"
+                    th:text="${limitation}">제한사항</li>
             </ul>
             <p>예상 시간: <strong th:text="${course.estimateTimeStatus}">UNKNOWN</strong> · 예상 비용: <strong th:text="${course.estimateCostStatus}">UNKNOWN</strong></p>
         </section>

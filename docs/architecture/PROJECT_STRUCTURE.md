@@ -6,9 +6,9 @@ Java 17, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, MySQL 8, Fly
 
 | 경로 | 읽을 내용 |
 | --- | --- |
-| `src/main/java/com/cityroulette/domain` | `member`, `place`, `transport`, `recommendation`, `course`, `favorite`, `trip` 기능의 MVC·JPA 코드 |
-| `integration` | TourAPI, 부산시 관광·버스 API, Kakao, ODsay 클라이언트와 원본 응답 DTO |
-| `ingestion` | 관광·버스 데이터 수집, 변환, 검증, 적재, 수집 이력 및 수동 Runner |
+| `src/main/java/com/cityroulette/domain` | `member`, `place`, `recommendation`, `course`, `favorite`, `trip` 기능의 MVC·JPA 코드 |
+| `integration` | TourAPI, 부산시 관광 API, Kakao 클라이언트와 원본 응답 DTO |
+| `ingestion` | 관광 데이터 수집, 변환, 검증, 적재, 수집 이력 및 수동 Runner |
 | `global` | 로그인과 접근 정책, 공통 오류 응답, 거리 계산 |
 | `web`, `tools` | 첫 화면·공통 모델 데이터, 읽기 전용 검증 진입점 |
 | `src/main/resources` | Spring 설정, Flyway, 템플릿과 정적 자원 |
@@ -23,14 +23,13 @@ Java 17, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, MySQL 8, Fly
 | --- | --- |
 | `SecurityConfig` | `global.security`에서 공용·회원·관리자 경로와 인증 설정 관리 |
 | `PlaceExplorerService` | `domain.place.service`에서 장소 검색과 상세 모델 구성 |
-| `TransitRoutePlannerService` | `domain.transport.service`에서 적재 버스 경로 후보 탐색 |
 | `RecommendationScorer`, `CourseGenerationService` | 점수 계산은 `domain.recommendation.service`, 코스 선택·방문 순서는 `domain.course.service` |
 | `BusanJsonApiClient`, `ProviderPage` | `integration.busan`의 외부 통신과 원본 페이지 |
 | `PlaceImportService` | `ingestion.place`에서 표준화된 장소 적재 |
 
 공급자의 응답 DTO는 `integration`, 변환 후 적재에 필요한 모델은 `ingestion`, 화면과 API 요청·응답은 해당 `domain`의 DTO에 둔다. 수집 Runner 실행은 설정으로 제어한다.
 
-관광 공급자 구현은 `ingestion.place.provider`에서 API 클라이언트와 매퍼를 조합한다. `ingestion.place`의 서비스는 수집 흐름, 적재, 품질 분석을 맡고, `ingestion.history`는 관광과 버스 수집에 공통으로 쓰이는 실행 이력을 관리한다.
+관광 공급자 구현은 `ingestion.place.provider`에서 API 클라이언트와 매퍼를 조합한다. `ingestion.place`의 서비스는 수집 흐름, 적재, 품질 분석을 맡고, `ingestion.history`는 수집 실행 이력을 관리한다.
 
 ### 화면과 정적 자원
 
@@ -43,7 +42,7 @@ Java 17, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, MySQL 8, Fly
 - `architecture`, `features`, `study`는 각각 구조, 기능, 학습 자료를 담는다.
 - `submission`, `testing`, `archive`는 각각 제출·발표 자료, QA와 화면 캡처, 개발 단계별 기록을 담는다.
 - `scripts/demo`는 Windows 시연용 실행과 검증을 맡는다. Java 수집 Runner는 `ingestion`에, 읽기 전용 검증 진입점은 `tools`에 둔다.
-- Git에는 비식별 제출용 SQL과 과거 `dist` 제출본, `.build/presentation` 산출물 및 일부 의존성이 추적되어 있다. 새 로컬 빌드 산출물을 줄이기 위해 `.build/`를 무시 목록에 넣었다. 기존 추적본은 과거 제출·검증 자료로 남아 있다.
+- 제출 원본은 `submission`에 두며, 최종 ZIP과 압축 전 폴더는 `dist`에 생성한다. 이전 제출본과 발표 제작 자료는 로컬 보관 폴더에 옮겼다. `.build`와 `dist`는 생성물 경로로 무시 목록에 둔다.
 
 ## 스키마와 설정
 
@@ -57,4 +56,4 @@ Java 17, Spring Boot, Spring MVC, Spring Security, Spring Data JPA, MySQL 8, Fly
 
 기존 Flyway 파일은 적용 이력의 체크섬과 연결되므로 보존한다. 기본 설정은 프로필 공통값, dev는 개발 설정, demo는 준비된 시연용 DB 검증, test는 격리된 테스트 설정을 맡는다. JSON fixture는 공급자 응답을 재현하므로 주석을 넣지 않는다. [주요 파일 색인](../study/08-source-index.md)에서 소스 위치를 찾아볼 수 있다.
 
-추천·버스 조회·경로 탐색 테스트 중 테이블 전체를 비우는 클래스는 각각 별도의 H2 데이터베이스를 사용한다. 테스트 클래스 순서가 바뀌어도 다른 기능의 외래 키나 데이터에 영향을 주지 않는다.
+테이블 전체를 비우는 일부 추천 테스트는 별도의 H2 데이터베이스를 사용한다. V8~V9의 버스 테이블은 이전 시연 데이터와 마이그레이션 이력의 호환을 위해 보존한다.

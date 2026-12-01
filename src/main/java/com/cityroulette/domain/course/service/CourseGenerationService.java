@@ -3,13 +3,9 @@ package com.cityroulette.domain.course.service;
 import com.cityroulette.domain.place.service.PlaceCoordinatesMissingException;
 import com.cityroulette.domain.place.service.PlaceNotFoundException;
 import com.cityroulette.domain.recommendation.service.PersonalizedRecommendationService;
-import com.cityroulette.domain.transport.service.TransitRoutePlannerService;
 import com.cityroulette.domain.recommendation.config.RecommendationWeights;
 import com.cityroulette.domain.recommendation.config.RecommendationSettings;
 import com.cityroulette.domain.place.entity.Place;
-import com.cityroulette.domain.transport.dto.TransitDataCoverageStatus;
-import com.cityroulette.domain.transport.dto.TransitRoutePlanResponse;
-import com.cityroulette.domain.transport.dto.TransitVerificationStatus;
 import com.cityroulette.domain.course.dto.CourseEstimateStatus;
 import com.cityroulette.domain.course.dto.CourseGenerationMode;
 import com.cityroulette.domain.course.dto.CourseGenerationRequest;
@@ -38,7 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
  * 개인화 추천 결과를 가중치 기반으로 선택하고 방문 순서를 구성하는 코스 생성 서비스입니다.
  *
  * <p>같은 seed와 같은 후보 집합은 같은 결과를 만들며, 계산된 직선 연결을 실제 도로나
- * 버스 운행 경로로 표현하지 않습니다.</p>
+ * 실제 이동 경로를 추정하는 데 사용하지 않습니다.</p>
  */
 @Service
 @Transactional(readOnly = true)
@@ -47,7 +43,6 @@ public class CourseGenerationService {
             "ATTRACTION", "CAFE", "RESTAURANT", "CULTURE");
 
     private final PersonalizedRecommendationService recommendations;
-    private final TransitRoutePlannerService transitPlanner;
     private final PlaceRepository places;
     private final GeneratedCourseRegistry generatedCourses;
     private final RecommendationWeights weights;
@@ -56,12 +51,11 @@ public class CourseGenerationService {
     private final CourseOrderingService ordering;
 
     public CourseGenerationService(PersonalizedRecommendationService recommendations,
-            TransitRoutePlannerService transitPlanner, PlaceRepository places,
+            PlaceRepository places,
             GeneratedCourseRegistry generatedCourses, RecommendationWeights weights,
             RecommendationSettings settings, CourseCandidateSelector candidateSelector,
             CourseOrderingService ordering) {
         this.recommendations = recommendations;
-        this.transitPlanner = transitPlanner;
         this.places = places;
         this.generatedCourses = generatedCourses;
         this.weights = weights;
@@ -251,66 +245,36 @@ public class CourseGenerationService {
         double numerator = source.distance() * weights.distance()
                 + source.diversity() * weights.diversity()
                 + source.dataQuality() * weights.dataQuality();
-        if (source.transitIncluded()) {
-            numerator += source.transitConnectivity() * weights.transit();
-            denominator += weights.transit();
-        }
         double score = denominator == 0 ? 0 : Math.round(numerator / denominator * 100.0) / 100.0;
         RecommendationScoreBreakdown breakdown = new RecommendationScoreBreakdown(
                 0, source.distance(), source.diversity(), source.dataQuality(),
-                source.transitConnectivity(), source.transitIncluded());
+                0, false);
         List<String> reasons = candidate.recommendationReasons().stream()
                 .filter(reason -> !reason.contains("선호 카테고리"))
                 .toList();
         return new RecommendationResultDto(candidate.placeId(), candidate.placeName(), candidate.category(),
                 candidate.address(), candidate.latitude(), candidate.longitude(), score, breakdown, reasons,
-                candidate.distanceMeters(), candidate.transitVerificationStatus(), candidate.dataLimitations(),
+                candidate.distanceMeters(), RecommendationTransitStatus.NOT_EVALUATED, candidate.dataLimitations(),
                 candidate.imageUrl());
     }
 
     private List<CoursePlaceDto> buildCoursePlaces(Origin origin, List<OrderedCandidate> ordered) {
         List<CoursePlaceDto> result = new ArrayList<>();
-        Long previousPlaceId = origin.placeId();
         for (int index = 0; index < ordered.size(); index++) {
             OrderedCandidate orderedCandidate = ordered.get(index);
             RecommendationResultDto item = orderedCandidate.item();
-            RecommendationTransitStatus transit = index == 0 && previousPlaceId != null
-                    && item.transitVerificationStatus() != RecommendationTransitStatus.NOT_EVALUATED
-                    ? item.transitVerificationStatus()
-                    : evaluateTransit(previousPlaceId, item.placeId());
             LinkedHashSet<String> limitations = new LinkedHashSet<>(item.dataLimitations());
             limitations.add("이전 지점과의 거리는 Haversine 직선거리입니다.");
-            if (transit != RecommendationTransitStatus.VERIFIED) {
-                limitations.add("부분 정적 교통 데이터로 실제 이동 가능 여부를 단정하지 않습니다.");
-            }
             double distanceFromPrevious = index == 0 && !origin.selectedByUser()
                     ? 0
                     : orderedCandidate.distanceMeters();
             result.add(new CoursePlaceDto(item.placeId(), item.placeName(), item.category(), item.address(),
                     item.latitude(), item.longitude(), index + 1, item.score(), item.recommendationReasons(),
-                    round(distanceFromPrevious), transit, CourseEstimateStatus.UNKNOWN,
+                    round(distanceFromPrevious), RecommendationTransitStatus.NOT_EVALUATED,
+                    CourseEstimateStatus.UNKNOWN,
                     CourseEstimateStatus.UNKNOWN, List.copyOf(limitations), item.imageUrl()));
-            previousPlaceId = item.placeId();
         }
         return result;
-    }
-
-    private RecommendationTransitStatus evaluateTransit(Long originPlaceId, Long destinationPlaceId) {
-        if (originPlaceId == null) return RecommendationTransitStatus.UNVERIFIED;
-        try {
-            TransitRoutePlanResponse plan = transitPlanner.plan(
-                    originPlaceId, destinationPlaceId, settings.transit().radiusMeters(), 1);
-            if (plan.verificationStatus() == TransitVerificationStatus.VERIFIED
-                    && !plan.candidates().isEmpty()) return RecommendationTransitStatus.VERIFIED;
-            if (plan.dataCoverageStatus() == TransitDataCoverageStatus.PARTIAL_DATA
-                    || plan.verificationStatus() == TransitVerificationStatus.PARTIAL_DATA
-                    || plan.verificationStatus() == TransitVerificationStatus.NO_CANDIDATE) {
-                return RecommendationTransitStatus.PARTIAL_DATA;
-            }
-            return RecommendationTransitStatus.UNVERIFIED;
-        } catch (RuntimeException exception) {
-            return RecommendationTransitStatus.UNVERIFIED;
-        }
     }
 
     private double round(double value) { return Math.round(value * 10.0) / 10.0; }

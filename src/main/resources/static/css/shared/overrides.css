@@ -1,8 +1,7 @@
 /* 여러 화면에서 사용하는 공통 레이아웃과 상호작용 상태를 정리합니다. */
 html { scroll-behavior: smooth; }
-body { min-width: 320px; overflow-x: hidden; }
+body { overflow-x: hidden; }
 button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
-.home-page, .recommend-page, .auth-page, .my-page, .explorer-page { max-width: 1120px; }
 
 .site-nav {
     position: relative;
@@ -82,18 +81,10 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .section-intro { margin-top: 4px; color: var(--muted); }
 .source-list article { border-top: 4px solid rgba(100,204,197,.55); }
 
-.journey-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0 auto 22px; }
-.journey-steps a { display: flex; min-height: 56px; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.75); font-size: .88rem; font-weight: 800; text-decoration: none; }
-.journey-steps span { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: var(--white); background: var(--blue); font-size: .76rem; }
 .data-notice { margin: 0 0 20px; padding: 13px 15px; border-radius: 11px; background: #f1f6f7; line-height: 1.55; }
 .category-options label { min-height: 44px; align-items: center; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--white); cursor: pointer; }
 .category-options label:has(input:checked) { border-color: var(--blue); color: var(--blue); background: var(--surface-soft); }
-.recommendation-loading { display: flex; align-items: center; gap: 10px; padding: 16px; border-radius: 12px; background: var(--surface-soft); }
-.recommendation-loading[hidden] { display: none; }
-.loading-spinner { width: 20px; height: 20px; border: 3px solid rgba(23,107,135,.2); border-top-color: var(--blue); border-radius: 50%; animation: loading-spin .8s linear infinite; }
-.recommendation-summary, .course-summary { padding: 14px 16px; border-left: 4px solid var(--mint); border-radius: 10px; background: var(--surface-soft); color: var(--navy); font-weight: 700; }
-.personalized-card { display: flex; min-width: 0; flex-direction: column; }
-.personalized-card .secondary-button { align-self: flex-start; margin-top: auto; }
+.course-summary { padding: 14px 16px; border-left: 4px solid var(--mint); border-radius: 10px; background: var(--surface-soft); color: var(--navy); font-weight: 700; }
 .roulette-stage { border-color: var(--blue); background: radial-gradient(circle at 50% 0%, rgba(100,204,197,.22), transparent 60%), var(--white); }
 .course-sequence { background: var(--blue); }
 .course-card > div { min-width: 0; }
@@ -116,7 +107,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 .confirm-dialog-actions .secondary-button,
 .confirm-dialog-actions .danger-button { min-width: 88px; white-space: nowrap; cursor: pointer; }
 
-@keyframes loading-spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 900px) {
     .site-nav { align-items: center; }
@@ -137,8 +127,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
     .delete-confirm-label { width: 100%; }
     .confirm-dialog-panel { grid-template-columns: auto minmax(0, 1fr); }
     .confirm-dialog-actions { grid-column: 1 / -1; justify-content: flex-end; }
-    .journey-steps { grid-template-columns: 1fr; }
-    .journey-steps a { min-height: 48px; }
     .result-toolbar { align-items: flex-start; flex-direction: column; gap: 2px; }
     .detail-actions { align-items: stretch; flex-direction: column; }
     .detail-actions > * { width: 100%; }
@@ -147,7 +135,6 @@ button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
 }
 
 @media (max-width: 560px) {
-    .home-page, .recommend-page, .auth-page, .my-page, .explorer-page { padding: 24px 14px 50px; }
     .site-nav { gap: 8px; padding: 8px; }
     .brand { font-size: .95rem; }
     .brand-mark { width: 31px; height: 31px; }

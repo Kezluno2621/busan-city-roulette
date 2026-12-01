@@ -49,7 +49,33 @@ a {
     text-decoration: none;
 }
 
+/* 화면 폭이 넓어지면 좌우 여백을 같게 유지한다. */
 .home-page,
 .recommend-page,
 .auth-page,
 .my-page,
+.explorer-page {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding: 56px 28px 80px;
+}
+
+@media (max-width: 720px) {
+    .home-page,
+    .recommend-page,
+    .auth-page,
+    .my-page {
+        padding: 36px 18px 60px;
+    }
+}
+
+@media (max-width: 560px) {
+    .home-page,
+    .recommend-page,
+    .auth-page,
+    .my-page,
+    .explorer-page {
+        padding: 24px 14px 50px;
+    }
+}

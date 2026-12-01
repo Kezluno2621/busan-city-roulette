@@ -3,12 +3,11 @@ package com.cityroulette.domain.recommendation.config;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/** 추천 입력 범위, 후보 수, 교통 조회와 코스 정책을 한곳에 모은 불변 설정입니다. */
+/** 추천 입력 범위, 후보 수와 코스 정책을 설정한다. */
 @ConfigurationProperties(prefix = "recommendation")
 public record RecommendationSettings(
         @DefaultValue Defaults defaults,
         @DefaultValue Limits limits,
-        @DefaultValue Transit transit,
         @DefaultValue Origin origin,
         @DefaultValue Course course) {
 
@@ -27,10 +26,6 @@ public record RecommendationSettings(
             @DefaultValue("3") int uiMaxCandidates,
             @DefaultValue("200") int candidatePool,
             @DefaultValue("50000") double maxDistanceMeters) { }
-
-    public record Transit(
-            @DefaultValue("1000") int radiusMeters,
-            @DefaultValue("10") int evaluationLimit) { }
 
     public record Origin(
             @DefaultValue("35.1796") double latitude,

@@ -35,6 +35,20 @@
 .feature-choice-icon { font-size: 2.2rem; line-height: 1; }
 
 .course-feature { scroll-margin-top: 1rem; }
+.course-error {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+.course-error-message {
+    flex: 1 1 16rem;
+}
+.course-error[hidden],
+.course-error-action[hidden] {
+    display: none;
+}
 .course-feature .course-output { margin-top: 1.25rem; }
 .course-limitations { margin: .7rem 0 0; padding-left: 1.2rem; color: #52606d; font-size: .92rem; line-height: 1.55; }
 .compact-course-form { margin-top: 1rem; }
@@ -84,7 +98,16 @@
     background: #fff;
     cursor: pointer;
 }
-.category-mode-options input { width: 20px; height: 20px; margin: 0; accent-color: #1565c0; }
+.category-mode-options input[type="radio"] {
+    width: 20px;
+    min-height: 0;
+    height: 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    accent-color: #1565c0;
+}
 .category-mode-options label:has(input:checked) { border-color: #ef6c45; background: #fff8f4; }
 .category-mode-options span { display: grid; gap: .2rem; min-width: 0; line-height: 1.35; word-break: keep-all; }
 .category-mode-options strong { color: var(--navy); font-size: .96rem; }
@@ -409,14 +432,7 @@
     line-height: 1.5;
 }
 
-.course-card-metrics {
-    display: grid;
-    grid-template-columns: minmax(150px, .75fr) minmax(180px, 1fr);
-    gap: .75rem;
-}
-
-.course-score,
-.course-transit-status {
+.course-score {
     margin: 0;
     padding: .75rem .85rem;
     border-radius: 12px;
@@ -448,20 +464,6 @@
     accent-color: var(--course-mint);
 }
 
-.course-transit-status {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    color: var(--muted);
-    font-size: .85rem;
-    font-weight: 700;
-}
-
-.course-transit-status::before {
-    color: var(--course-accent);
-    content: "●";
-    font-size: .65rem;
-}
 
 .course-reasons {
     display: grid;
@@ -577,10 +579,6 @@
     .course-output .course-card {
         grid-template-columns: 42px minmax(130px, 180px) minmax(0, 1fr);
         gap: .85rem;
-    }
-
-    .course-card-metrics {
-        grid-template-columns: 1fr;
     }
 
     .course-save-banner,

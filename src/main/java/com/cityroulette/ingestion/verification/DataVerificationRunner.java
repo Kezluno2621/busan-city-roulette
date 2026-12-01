@@ -19,13 +19,9 @@ public class DataVerificationRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args){
         var value=service.snapshot();
-        log.info("DATA_VERIFICATION tables places={} placeSources={} busStops={} busRoutes={} busRouteStops={}",
-                value.places(),value.placeSources(),value.busStops(),value.busRoutes(),value.busRouteStops());
-        log.info("DATA_VERIFICATION coordinates places={} busStops={}",value.placesWithCoordinates(),value.busStopsWithValidCoordinates());
+        log.info("DATA_VERIFICATION tables places={} placeSources={}", value.places(), value.placeSources());
+        log.info("DATA_VERIFICATION coordinates places={}", value.placesWithCoordinates());
         log.info("DATA_VERIFICATION placeCategories={}",value.placesByCategory());
         log.info("DATA_VERIFICATION placeDistricts={}",value.placesByDistrict());
-        log.info("DATA_VERIFICATION routeLinks routesWithStops={} routesWithoutStops={}",value.routesWithStops(),value.routesWithoutStops());
-        log.info("DATA_VERIFICATION nearbyMatch percent300m={} percent500m={} percent1000m={}",
-                value.matchedWithin300Meters(),value.matchedWithin500Meters(),value.matchedWithin1000Meters());
     }
 }

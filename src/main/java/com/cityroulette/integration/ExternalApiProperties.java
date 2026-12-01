@@ -17,12 +17,10 @@ public class ExternalApiProperties {
         private final Credential restaurant = new Credential();
         private final Credential foodie = new Credential();
         private final Credential galmaetgil = new Credential();
-        private final Credential bus = new Credential();
         public Credential getAttraction() { return attraction; }
         public Credential getRestaurant() { return restaurant; }
         public Credential getFoodie() { return foodie; }
         public Credential getGalmaetgil() { return galmaetgil; }
-        public Credential getBus() { return bus; }
     }
 
     public static class Credential {

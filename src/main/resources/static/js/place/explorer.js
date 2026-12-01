@@ -65,7 +65,7 @@ document.querySelectorAll("[data-favorite-button]").forEach((button) => {
     });
 });
 
-// 상세 화면의 장소와 주변 정류장을 서로 다른 마커로 표시한다.
+// 상세 화면의 장소를 지도에 표시한다.
 document.querySelectorAll("[data-place-map]").forEach((container) => {
     const status = container.querySelector("[data-map-status]");
     const latitude = Number(container.dataset.placeLat);
@@ -85,8 +85,6 @@ document.querySelectorAll("[data-place-map]").forEach((container) => {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
     const placeIcon = L.divIcon({ className: "map-pin map-pin-place", html: "<span aria-hidden='true'>★</span>", iconSize: [36, 36], iconAnchor: [18, 18] });
-    const stopIcon = L.divIcon({ className: "map-pin map-pin-stop", html: "<span aria-hidden='true'>B</span>", iconSize: [30, 30], iconAnchor: [15, 15] });
-    const bounds = L.latLngBounds([[latitude, longitude]]);
     const placePopup = document.createElement("div");
     const placeName = document.createElement("strong");
     placeName.textContent = container.dataset.placeName;
@@ -95,23 +93,4 @@ document.querySelectorAll("[data-place-map]").forEach((container) => {
     placeLink.textContent = "상세 정보";
     placePopup.append(placeName, document.createElement("br"), placeLink);
     L.marker([latitude, longitude], { icon: placeIcon, title: container.dataset.placeName, alt: container.dataset.placeName + " 위치" }).addTo(map).bindPopup(placePopup).openPopup();
-    document.querySelectorAll("[data-stop-marker]").forEach((marker) => {
-        const lat = Number(marker.dataset.lat);
-        const lon = Number(marker.dataset.lon);
-        if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
-            return;
-        }
-        const popup = document.createElement("div");
-        const name = document.createElement("strong");
-        name.textContent = marker.dataset.name;
-        const ars = document.createElement("span");
-        ars.textContent = marker.dataset.ars ? "ARS " + marker.dataset.ars : "ARS 번호 없음";
-        popup.append(name, document.createElement("br"), ars);
-        L.marker([lat, lon], { icon: stopIcon, title: marker.dataset.name, alt: marker.dataset.name + " 정류장" }).addTo(map).bindPopup(popup);
-        bounds.extend([lat, lon]);
-    });
-    if (bounds.isValid()
-        && bounds.getNorthEast().distanceTo(bounds.getSouthWest()) > 0) {
-        map.fitBounds(bounds.pad(0.16), {maxZoom: 16});
-    }
 });

@@ -12,7 +12,6 @@
 | 부산맛집정보 | `BUSAN_RESTAURANT_API_KEY` | `FoodService/getFoodKr`, 1건 |
 | 부산푸디투어 | `BUSAN_FOODIE_API_KEY` | `FoodieService/getFoodieKr`, 1건 |
 | 부산 갈맷길 | `BUSAN_GALMAETGIL_API_KEY` | `fbusangmgtourinfo/getgmgtourinfo`, 1건 |
-| 부산버스정보시스템 | `BUSAN_BUS_API_KEY` | `BusanBIMS/busStopList`, 정류소 1건 |
 
 공공데이터포털 서비스별 활용신청이 필요하다. 여러 환경변수에 같은 포털 키를 등록할 수 있지만,
 키가 같더라도 각 데이터셋의 활용 승인은 별개일 수 있다.
@@ -37,7 +36,6 @@ external.api.busan.attraction.key=${BUSAN_ATTRACTION_API_KEY:}
 external.api.busan.restaurant.key=${BUSAN_RESTAURANT_API_KEY:}
 external.api.busan.foodie.key=${BUSAN_FOODIE_API_KEY:}
 external.api.busan.galmaetgil.key=${BUSAN_GALMAETGIL_API_KEY:}
-external.api.busan.bus.key=${BUSAN_BUS_API_KEY:}
 ```
 
 `ExternalApiProperties`가 이를 한 번만 바인딩하고 각 Client에는 해당 공급자의 키만 전달한다.
@@ -81,7 +79,6 @@ external.api.busan.bus.key=${BUSAN_BUS_API_KEY:}
 - 키 형식 오류: 포털의 일반 인증키 또는 URL 인코딩 인증키를 그대로 사용한다. 코드는 중복 인코딩을 방지한다.
 - 호출 한도 오류: 반복 진단하지 말고 포털에서 일일·초당 한도를 확인한다.
 - HTTP 200이지만 `UNAVAILABLE`: 본문의 `resultCode`/`code`가 성공값인지 확인한다.
-- 버스 XML 오류: 부산버스정보시스템은 JSON이 아닌 XML 응답이며 `busStopList` 권한을 확인한다.
 
 진단을 위해 키 값을 로그 레벨 변경, 테스트 출력, 스크린샷 또는 이슈 본문에 복사하지 않는다.
 
@@ -92,4 +89,3 @@ external.api.busan.bus.key=${BUSAN_BUS_API_KEY:}
 - [부산맛집정보 서비스](https://www.data.go.kr/data/15063472/openapi.do)
 - [부산푸디투어정보 서비스](https://www.data.go.kr/data/15063507/openapi.do)
 - [갈맷길 관광 정보 안내](https://www.data.go.kr/data/15077606/openapi.do)
-- [부산버스정보시스템](https://www.data.go.kr/data/15092750/openapi.do)

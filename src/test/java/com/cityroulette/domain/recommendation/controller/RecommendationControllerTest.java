@@ -68,7 +68,7 @@ class RecommendationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.recommended").value(false))
                 .andExpect(jsonPath("$.message").value(
-                        "주어진 시간 안에 방문 가능한 관광지를 찾지 못했습니다."))
+                        "추천할 관광지를 찾지 못했습니다."))
                 .andExpect(jsonPath("$.recommendation").doesNotExist());
     }
 

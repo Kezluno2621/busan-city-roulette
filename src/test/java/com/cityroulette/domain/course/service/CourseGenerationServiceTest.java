@@ -3,11 +3,7 @@ package com.cityroulette.domain.course.service;
 import com.cityroulette.domain.place.service.PlaceCoordinatesMissingException;
 import com.cityroulette.domain.place.service.PlaceNotFoundException;
 import com.cityroulette.domain.recommendation.service.PersonalizedRecommendationService;
-import com.cityroulette.domain.transport.service.TransitRoutePlannerService;
 import com.cityroulette.domain.place.entity.Place;
-import com.cityroulette.domain.transport.dto.TransitDataCoverageStatus;
-import com.cityroulette.domain.transport.dto.TransitRoutePlanResponse;
-import com.cityroulette.domain.transport.dto.TransitVerificationStatus;
 import com.cityroulette.domain.course.dto.CourseEstimateStatus;
 import com.cityroulette.domain.course.dto.CourseGenerationMode;
 import com.cityroulette.domain.course.dto.CourseGenerationRequest;
@@ -38,7 +34,6 @@ class CourseGenerationServiceTest {
     @Autowired CourseGenerationService courses;
     @Autowired PlaceRepository places;
     @MockitoBean PersonalizedRecommendationService recommendations;
-    @MockitoBean TransitRoutePlannerService transitPlanner;
 
     @BeforeEach void clean() { places.deleteAll(); }
 
@@ -144,24 +139,6 @@ class CourseGenerationServiceTest {
 
         assertThat(response.places()).singleElement()
                 .extracting(place -> place.imageUrl()).isEqualTo("https://example.org/place.jpg");
-    }
-
-    @Test void keepsCourseWhenTransitCoverageIsPartial() {
-        Place origin = places.save(new Place("출발", "관광지", "부산", 35.10, 129.10, false));
-        stub(List.of(result(10, "도착", "카페", 90, 35.11, 129.11)));
-        when(transitPlanner.plan(eq(origin.getId()), eq(10L), eq(1000), eq(1)))
-                .thenReturn(new TransitRoutePlanResponse(origin.getId(), 10L, 1000,
-                        TransitVerificationStatus.NO_CANDIDATE, TransitDataCoverageStatus.PARTIAL_DATA,
-                        "부분 데이터", "HAVERSINE", List.of()));
-        CourseGenerationRequest request = new CourseGenerationRequest(origin.getId(), null, null,
-                List.of(), null, null, null, 0, 1, 1L);
-
-        var response = courses.generate(request);
-
-        assertThat(response.places()).singleElement().satisfies(place -> {
-            assertThat(place.transitVerificationStatus()).isEqualTo(RecommendationTransitStatus.PARTIAL_DATA);
-            assertThat(place.dataLimitations()).anyMatch(x -> x.contains("단정하지"));
-        });
     }
 
     @Test void rejectsInvalidOriginAndMissingOriginCoordinates() {

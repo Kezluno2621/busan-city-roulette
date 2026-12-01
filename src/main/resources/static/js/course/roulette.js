@@ -21,7 +21,23 @@ function initializeCourseFeature(feature) {
 
     const mode = form.dataset.courseMode || "PERSONALIZED";
     const submitButton = form.querySelector("[data-course-submit]");
-    const errorMessage = feature.querySelector("[data-course-error]");
+    const errorBox = feature.querySelector("[data-course-error]");
+    const errorMessage = createTextElement("span", "course-error-message", "");
+    const goToOrigin = createTextElement("button", "secondary-button course-error-action", "출발지 설정으로 이동");
+    errorBox.classList.add("course-error");
+    errorBox.removeAttribute("role");
+    errorMessage.setAttribute("role", "alert");
+    errorMessage.tabIndex = -1;
+    goToOrigin.type = "button";
+    goToOrigin.hidden = true;
+    errorBox.replaceChildren(errorMessage, goToOrigin);
+    goToOrigin.addEventListener("click", () => {
+        const searchInput = document.getElementById("location-query");
+        if (searchInput) {
+            searchInput.focus({ preventScroll: true });
+            searchInput.scrollIntoView({ block: "center" });
+        }
+    });
     const rouletteStage = feature.querySelector("[data-roulette-stage]");
     const rouletteCurrent = feature.querySelector("[data-roulette-current]");
     const summary = feature.querySelector("[data-course-summary]");
@@ -90,7 +106,7 @@ function initializeCourseFeature(feature) {
             const longitude = document.querySelector("[data-departure-longitude]")?.value;
 
             if (mode === "PERSONALIZED" && (!latitude || !longitude)) {
-                showError("맞춤 코스를 만들려면 위의 출발지를 검색하거나 현재 위치를 선택해주세요.");
+                showError("맞춤 코스를 만들려면 출발지를 검색하거나 현재 위치를 선택해주세요.", true);
                 return;
             }
 
@@ -244,7 +260,7 @@ function initializeCourseFeature(feature) {
 
     /** 새로운 요청 전에 이전 결과, 지도, 저장 토큰을 안전하게 초기화한다. */
     function resetOutput() {
-        errorMessage.hidden = true;
+        errorBox.hidden = true;
         summary.hidden = true;
         rouletteStage.hidden = true;
         listSection.hidden = true;
@@ -272,10 +288,10 @@ function initializeCourseFeature(feature) {
         }
     }
 
-    function showError(message) {
+    function showError(message, needsOrigin = false) {
         errorMessage.textContent = message;
-        errorMessage.hidden = false;
-        errorMessage.tabIndex = -1;
+        goToOrigin.hidden = !needsOrigin;
+        errorBox.hidden = false;
         errorMessage.focus();
     }
 
@@ -609,13 +625,8 @@ function initializeCourseFeature(feature) {
             score.append(progress);
         }
 
-        const transitStatus = createTextElement(
-            "p",
-            "course-transit-status",
-            transitLabel(place.transitVerificationStatus)
-        );
 
-        metrics.append(score, transitStatus);
+        metrics.append(score);
         return metrics;
     }
 
@@ -629,17 +640,6 @@ function initializeCourseFeature(feature) {
         });
 
         return reasons;
-    }
-
-    function transitLabel(status) {
-        const labels = {
-            VERIFIED: "교통 연결이 확인된 장소예요",
-            PARTIAL_DATA: "일부 교통 정보를 확인했어요",
-            UNVERIFIED: "교통 정보 준비 중",
-            NOT_EVALUATED: "교통 정보 준비 중"
-        };
-
-        return labels[status] || "교통 정보 준비 중";
     }
 
     /**

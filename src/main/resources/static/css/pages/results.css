@@ -93,13 +93,7 @@
 .category-options { border: 0; padding: 0; margin: 0 0 20px; }
 .category-options legend { margin-bottom: 10px; font-weight: 700; }
 .category-options label { display: inline-flex; gap: 6px; margin: 0 16px 8px 0; }
-.personalized-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
-.personalized-card { border: 1px solid var(--line); border-radius: 16px; padding: 18px; overflow: hidden; background: #fff; }
-.personalized-card h3 { margin-top: 0; }
-.personalized-card ul { color: var(--muted); padding-left: 20px; }
-.personalized-card .secondary-button { display: inline-block; margin-top: 10px; }
 .recommendation-score { display: block; margin: 12px 0; color: var(--primary); }
-.recommendation-summary, .recommendation-loading { margin-top: 18px; color: var(--muted); }
 .recommendation-map { height: 420px; margin-top: 22px; border-radius: 16px; overflow: hidden; }
 .course-panel { margin-top: 24px; }
 .roulette-button:disabled { cursor: wait; opacity: .7; }
@@ -140,13 +134,6 @@
 .favorite-feedback { min-height: 1.25em; margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
 
 @media (max-width: 720px) {
-    .home-page,
-    .recommend-page,
-    .auth-page,
-    .my-page {
-        padding: 36px 18px 60px;
-    }
-
     .home-hero {
         padding: 48px 0;
     }
@@ -163,7 +150,6 @@
         grid-template-columns: 1fr;
     }
 
-    .personalized-results { grid-template-columns: 1fr; }
 
     .category-options {
         display: flex;

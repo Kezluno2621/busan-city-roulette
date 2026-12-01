@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 코스 생성 POST 요청을 검증하고 Service에 넘깁니다. 생성 결과를 JSON으로 반환하며 저장은 별도 요청입니다.
+ * 코스 생성 POST 요청을 검증하고 Service에 넘깁니다. 
+ * 생성 결과를 JSON으로 반환하며 저장은 별도 요청입니다.
  */
 @RestController
 @RequestMapping("/api/courses")
@@ -20,9 +21,10 @@ public class CourseGenerationController {
     public CourseGenerationController(CourseGenerationService courses) {
         this.courses = courses;
     }
-
+    // JSON -> Java
     @PostMapping("/generate")
-    public CourseGenerationResponse generate(@Valid @RequestBody CourseGenerationRequest request) {
+    public CourseGenerationResponse generate(
+    		@Valid @RequestBody CourseGenerationRequest request) {
         return courses.generate(request);
     }
 }

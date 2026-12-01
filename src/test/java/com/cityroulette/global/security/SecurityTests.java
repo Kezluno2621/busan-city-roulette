@@ -55,8 +55,7 @@ class SecurityTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/tourism/test",
-            "/api/transit/test", "/api/recommendations/test"})
+    @ValueSource(strings = {"/api/tourism/test", "/api/recommendations/test"})
     void unimplementedPublicEndpointsReturnNotFoundRatherThanAuthenticationError(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().isNotFound());
     }

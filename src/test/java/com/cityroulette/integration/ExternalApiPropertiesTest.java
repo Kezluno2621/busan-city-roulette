@@ -10,14 +10,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 class ExternalApiPropertiesTest {
     @Test
-    void bindsAllSixProviderKeys() {
+    void bindsAllTourismProviderKeys() {
         ExternalApiProperties properties = new Binder(new MapConfigurationPropertySource(Map.of(
                 "external.api.tour.key", "tour",
                 "external.api.busan.attraction.key", "attraction",
                 "external.api.busan.restaurant.key", "restaurant",
                 "external.api.busan.foodie.key", "foodie",
-                "external.api.busan.galmaetgil.key", "galmaetgil",
-                "external.api.busan.bus.key", "bus")))
+                "external.api.busan.galmaetgil.key", "galmaetgil")))
                 .bind("external.api", ExternalApiProperties.class)
                 .orElseThrow(() -> new IllegalStateException("설정 바인딩 실패"));
 
@@ -26,7 +25,6 @@ class ExternalApiPropertiesTest {
         assertThat(properties.getBusan().getRestaurant().getKey()).isEqualTo("restaurant");
         assertThat(properties.getBusan().getFoodie().getKey()).isEqualTo("foodie");
         assertThat(properties.getBusan().getGalmaetgil().getKey()).isEqualTo("galmaetgil");
-        assertThat(properties.getBusan().getBus().getKey()).isEqualTo("bus");
     }
 
     @Test

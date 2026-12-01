@@ -32,7 +32,7 @@ public class SecurityConfig {
                         .requestMatchers("/", "/places", "/places/**", "/recommend", "/recommend/search-location",
                                 "/signup", "/login", "/error",
                                 "/css/**", "/js/**", "/images/**", "/favicon.ico",
-                                "/api/places/**", "/api/tourism/**", "/api/transit/**", "/api/bus/**",
+                                "/api/places/**", "/api/tourism/**",
                                 "/api/recommendations/**").permitAll()
                         .requestMatchers("/my", "/my/**").authenticated()
                         .anyRequest().denyAll())

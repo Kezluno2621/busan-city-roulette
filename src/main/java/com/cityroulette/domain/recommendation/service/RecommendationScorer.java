@@ -4,7 +4,6 @@ import com.cityroulette.domain.recommendation.config.RecommendationWeights;
 import com.cityroulette.domain.recommendation.config.RecommendationSettings;
 import com.cityroulette.domain.place.entity.Place;
 import com.cityroulette.domain.recommendation.dto.RecommendationScoreBreakdown;
-import com.cityroulette.domain.recommendation.dto.RecommendationTransitStatus;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.stereotype.Component;
@@ -24,7 +23,7 @@ public class RecommendationScorer {
     }
 
     public ScoredCandidate score(Place place, double distanceMeters, Set<String> preferred,
-            Map<String, Long> categoryCounts, int candidateCount, RecommendationTransitStatus transitStatus) {
+            Map<String, Long> categoryCounts, int candidateCount) {
         String normalizedCategory = categories.normalizeCategory(place.getCategory());
         double category = preferred.isEmpty() || preferred.contains(normalizedCategory) ? 100 : 0;
         double maximumDistance = settings.limits().maxDistanceMeters();
@@ -33,21 +32,14 @@ public class RecommendationScorer {
         double diversity = candidateCount <= 1 ? 100
                 : clamp(100 * (1 - (count - 1.0) / candidateCount));
         double quality = dataQuality(place);
-        boolean transitIncluded = transitStatus == RecommendationTransitStatus.VERIFIED;
-        double transit = transitIncluded ? 100 : 0;
-
         double numerator = category * weights.category() + distance * weights.distance()
                 + diversity * weights.diversity() + quality * weights.dataQuality();
         double denominator = weights.category() + weights.distance()
                 + weights.diversity() + weights.dataQuality();
-        if (transitIncluded) {
-            numerator += transit * weights.transit();
-            denominator += weights.transit();
-        }
         double total = denominator == 0 ? 0 : round(numerator / denominator);
         return new ScoredCandidate(place, distanceMeters, total,
                 new RecommendationScoreBreakdown(round(category), round(distance), round(diversity),
-                        round(quality), round(transit), transitIncluded), transitStatus);
+                        round(quality), 0, false));
     }
 
     private double dataQuality(Place place) {
@@ -71,6 +63,6 @@ public class RecommendationScorer {
     }
 
     public record ScoredCandidate(Place place, double distanceMeters, double score,
-            RecommendationScoreBreakdown breakdown, RecommendationTransitStatus transitStatus) {
+            RecommendationScoreBreakdown breakdown) {
     }
 }

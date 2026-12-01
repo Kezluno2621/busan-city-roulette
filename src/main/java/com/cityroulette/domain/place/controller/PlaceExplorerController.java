@@ -47,11 +47,9 @@ public class PlaceExplorerController {
     }
 
     @GetMapping("/places/{id}")
-    public String detail(@PathVariable Long id, @RequestParam(defaultValue="500") @Min(50) @Max(3000) int radius,
+    public String detail(@PathVariable Long id,
             Principal principal, Model model) {
-        model.addAttribute("detail", service.detail(id, radius));
-        model.addAttribute("radius", radius);
-        model.addAttribute("radii", java.util.List.of(300,500,1000,2000));
+        model.addAttribute("detail", service.detail(id));
         model.addAttribute("favorite", favorites.isFavorite(principal == null ? null : principal.getName(), id));
         model.addAttribute("imageDisplayAllowed", images.canDisplay(id));
         return "place/detail";

@@ -83,10 +83,6 @@
                 <h2 id="legacy-result-title" th:text="${recommendationResponse.recommendation.name}">감천문화마을</h2>
                 <p class="place-meta"><span th:text="${recommendationResponse.recommendation.category}">관광지</span>
                     <span th:if="${recommendationResponse.recommendation.address != null and !recommendationResponse.recommendation.address.isBlank()}" th:text="${recommendationResponse.recommendation.address}">부산광역시</span></p>
-                <div class="time-highlights" th:if="${recommendationResponse.recommendation.oneWayTransitMinutes != null}">
-                    <div><span>대중교통 편도</span><strong><b th:text="${recommendationResponse.recommendation.oneWayTransitMinutes}">35</b>분</strong></div>
-                    <div><span>전체 예상</span><strong><b th:text="${recommendationResponse.recommendation.estimatedRequiredMinutes}">130</b>분</strong></div>
-                </div>
             </div>
             <div class="empty-result" th:unless="${recommendationResponse.recommended}">
                 <h2 id="legacy-result-title">조건에 맞는 관광지를 찾지 못했어요.</h2>

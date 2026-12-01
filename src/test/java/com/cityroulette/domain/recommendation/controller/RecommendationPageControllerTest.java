@@ -5,7 +5,6 @@ import com.cityroulette.domain.recommendation.dto.RecommendationDto;
 import com.cityroulette.domain.recommendation.dto.RecommendationResponse;
 import com.cityroulette.domain.recommendation.service.LocationSearchService;
 import com.cityroulette.integration.kakao.KakaoLocalApiException;
-import com.cityroulette.integration.odsay.OdsayApiException;
 import com.cityroulette.domain.recommendation.service.RecommendationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -128,8 +127,7 @@ class RecommendationPageControllerTest {
                 .andExpect(model().attribute("latitude", "35.1160"))
                 .andExpect(model().attribute("longitude", "128.9680"))
                 .andExpect(content().string(containsString("감천문화마을")))
-                .andExpect(content().string(containsString("35</b>분")))
-                .andExpect(content().string(containsString("130</b>분")));
+                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("대중교통 편도"))));
 
         verify(recommendationService).recommend(35.1160, 128.9680, 180, 60, 1);
     }
@@ -155,29 +153,6 @@ class RecommendationPageControllerTest {
                 .andExpect(content().string(containsString("다시 조건 입력하기")));
 
         verify(recommendationService).recommend(35.1160, 128.9680, 120, 60, 1);
-    }
-
-    @Test
-    void rendersSafeMessageWhenTransitProviderIsUnavailable() throws Exception {
-        when(recommendationService.recommend(35.1160, 128.9680, 180, 60, 1))
-                .thenThrow(new OdsayApiException("ODSAY_API_KEY 환경변수가 설정되지 않았습니다."));
-
-        mockMvc.perform(post("/recommend")
-                        .param("departureName", "부산역")
-                        .param("latitude", "35.1160")
-                        .param("longitude", "128.9680")
-                        .param("availableMinutes", "180")
-                        .param("stayMinutes", "60")
-                        .param("limit", "1")
-                        .with(csrf()))
-                .andExpect(status().isOk())
-                .andExpect(view().name("recommendation/index"))
-                .andExpect(model().attribute("inputError",
-                        "대중교통 경로 조회를 사용할 수 없습니다. 잠시 후 다시 시도해주세요."))
-                .andExpect(content().string(containsString("대중교통 경로 조회를 사용할 수 없습니다.")))
-                .andExpect(content().string(org.hamcrest.Matchers.not(containsString("ODSAY_API_KEY"))));
-
-        verify(recommendationService).recommend(35.1160, 128.9680, 180, 60, 1);
     }
 
     @Test

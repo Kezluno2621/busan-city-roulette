@@ -4,7 +4,6 @@ import com.cityroulette.domain.recommendation.dto.LocationSearchResultDto;
 import com.cityroulette.domain.recommendation.dto.RecommendationResponse;
 import com.cityroulette.integration.kakao.KakaoLocalApiException;
 import com.cityroulette.domain.recommendation.service.LocationSearchService;
-import com.cityroulette.integration.odsay.OdsayApiException;
 import com.cityroulette.domain.recommendation.service.RecommendationService;
 import com.cityroulette.domain.recommendation.service.RecommendationInputValidator;
 import com.cityroulette.domain.recommendation.service.RecommendationInputValidator.ValidationError;
@@ -117,14 +116,9 @@ public class RecommendationPageController {
             return "recommendation/index";
         }
 
-        try {
-            RecommendationResponse response = recommendationService.recommend(
-                    latitude, longitude, availableMinutes, stayMinutes, limit);
-            model.addAttribute("recommendationResponse", response);
-        } catch (OdsayApiException exception) {
-            model.addAttribute("inputError",
-                    "대중교통 경로 조회를 사용할 수 없습니다. 잠시 후 다시 시도해주세요.");
-        }
+        RecommendationResponse response = recommendationService.recommend(
+                latitude, longitude, availableMinutes, stayMinutes, limit);
+        model.addAttribute("recommendationResponse", response);
         return "recommendation/index";
     }
 

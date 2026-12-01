@@ -1,13 +1,7 @@
 package com.cityroulette.domain.recommendation.service;
 
 import com.cityroulette.domain.place.service.PlaceCoordinatesMissingException;
-import com.cityroulette.domain.transport.service.TransitRoutePlannerService;
 import com.cityroulette.domain.place.entity.Place;
-import com.cityroulette.domain.transport.dto.TransitDataCoverageStatus;
-import com.cityroulette.domain.transport.dto.TransitRouteCandidate;
-import com.cityroulette.domain.transport.dto.TransitRoutePlanResponse;
-import com.cityroulette.domain.transport.dto.TransitRouteType;
-import com.cityroulette.domain.transport.dto.TransitVerificationStatus;
 import com.cityroulette.domain.recommendation.dto.RecommendationRequest;
 import com.cityroulette.domain.recommendation.dto.CategorySelectionMode;
 import com.cityroulette.domain.recommendation.dto.RecommendationTransitStatus;
@@ -29,7 +23,6 @@ import static org.mockito.Mockito.when;
 class PersonalizedRecommendationServiceTest {
     @Autowired PersonalizedRecommendationService service;
     @Autowired PlaceRepository places;
-    @MockitoBean TransitRoutePlannerService transitPlanner;
 
     @BeforeEach void clean() { places.deleteAll(); }
 
@@ -97,45 +90,6 @@ class PersonalizedRecommendationServiceTest {
         assertThat(response.recommendations()).hasSize(1);
         assertThat(response.dataLimitations()).anyMatch(x -> x.contains("방문 소요시간"));
         assertThat(response.dataLimitations()).anyMatch(x -> x.contains("가격 데이터"));
-    }
-
-    @Test void verifiedTransitContributesOnlyWhenPlannerReturnsVerifiedCandidate() {
-        Place origin = place("출발", "관광지", "중구", 35.10, 129.03);
-        Place destination = place("도착", "카페", "중구", 35.11, 129.04);
-        TransitRouteCandidate candidate = new TransitRouteCandidate(origin.getId(), destination.getId(),
-                TransitRouteType.DIRECT, 0, null, null, null, List.of("100"), List.of("R100"),
-                2, 100, TransitVerificationStatus.VERIFIED, TransitDataCoverageStatus.PARTIAL_DATA);
-        when(transitPlanner.plan(eq(origin.getId()), eq(destination.getId()), anyInt(), eq(1)))
-                .thenReturn(new TransitRoutePlanResponse(origin.getId(), destination.getId(), 1000,
-                        TransitVerificationStatus.VERIFIED, TransitDataCoverageStatus.PARTIAL_DATA,
-                        "부분 구간 검증", "HAVERSINE", List.of(candidate)));
-
-        var response = service.recommend(request(origin.getId(), null, null,
-                List.of(), null, null, null, 0, 1, 1L));
-
-        assertThat(response.recommendations()).singleElement().satisfies(result -> {
-            assertThat(result.transitVerificationStatus()).isEqualTo(RecommendationTransitStatus.VERIFIED);
-            assertThat(result.scoreBreakdown().transitIncluded()).isTrue();
-            assertThat(result.recommendationReasons()).anyMatch(x -> x.contains("버스"));
-        });
-    }
-
-    @Test void partialTransitDataDoesNotRemoveCandidateOrClaimUnreachable() {
-        Place origin = place("부분 출발", "관광지", "중구", 35.10, 129.03);
-        Place destination = place("부분 도착", "카페", "중구", 35.11, 129.04);
-        when(transitPlanner.plan(anyLong(), anyLong(), anyInt(), eq(1)))
-                .thenReturn(new TransitRoutePlanResponse(origin.getId(), destination.getId(), 1000,
-                        TransitVerificationStatus.NO_CANDIDATE, TransitDataCoverageStatus.PARTIAL_DATA,
-                        "현재 데이터 내 후보 없음", "HAVERSINE", List.of()));
-
-        var response = service.recommend(request(origin.getId(), null, null,
-                List.of(), null, null, null, 0, 1, 1L));
-
-        assertThat(response.recommendations()).singleElement().satisfies(result -> {
-            assertThat(result.transitVerificationStatus()).isEqualTo(RecommendationTransitStatus.PARTIAL_DATA);
-            assertThat(result.scoreBreakdown().transitIncluded()).isFalse();
-            assertThat(result.dataLimitations()).anyMatch(x -> x.contains("이동 불가로 판단하지"));
-        });
     }
 
     @Test void validatesOriginConflictMissingCoordinatesAndCandidatePoolLimit() {

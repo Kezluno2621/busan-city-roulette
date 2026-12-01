@@ -62,8 +62,8 @@ class PlaceExplorerControllerTest {
                 .andExpect(content().string(containsString("조건에 맞는 장소가 없습니다")));
 
         PlaceResponse place = place();
-        when(service.detail(1L, 500))
-                .thenReturn(new PlaceDetailView(place, List.of(), place.updatedAt(), List.of(), true));
+        when(service.detail(1L))
+                .thenReturn(new PlaceDetailView(place, List.of(), place.updatedAt(), true));
 
         mvc.perform(get("/places/1"))
                 .andExpect(status().isOk())
@@ -73,7 +73,7 @@ class PlaceExplorerControllerTest {
 
     @Test
     void missingPlaceUses404Page() throws Exception {
-        when(service.detail(999L, 500)).thenThrow(new PlaceNotFoundException(999L));
+        when(service.detail(999L)).thenThrow(new PlaceNotFoundException(999L));
 
         mvc.perform(get("/places/999"))
                 .andExpect(status().isNotFound())
