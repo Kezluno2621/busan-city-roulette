@@ -11,9 +11,7 @@
 - 여행 기록 작성과 회원별 PNG 업로드·다운로드
 - 공개 관광 데이터 수집·정규화·재수집 검증
 
-<<<<<<< HEAD
 ## 구조와 구현
-=======
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/kezluno2621/busan-city-roulette?utm_source=readme&utm_medium=badge)
 <img width="11378" height="6330" alt="diagram" src="https://github.com/user-attachments/assets/80d20c95-3a5e-464e-88a4-16aa5cacc9cc" />
 ## 1. Project Overview
