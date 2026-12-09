@@ -24,25 +24,32 @@ public class PlaceImportRunner implements ApplicationRunner {
     private final int pageSize;
     private final int limit;
 
-    public PlaceImportRunner(PlaceCollectionService collection,
-                             @Value("${place.import.providers:ALL}") String configuredProviders,
-                             @Value("${place.import.dry-run:true}") boolean dryRun,
-                             @Value("${place.import.page-size:10}") int pageSize,
-                             @Value("${place.import.limit:10}") int limit) {
-        this.collection=collection; this.configuredProviders=configuredProviders;
-        this.dryRun=dryRun; this.pageSize=pageSize; this.limit=limit;
+    public PlaceImportRunner(
+            PlaceCollectionService collection,
+            @Value("${place.import.providers:ALL}") String configuredProviders,
+            @Value("${place.import.dry-run:true}") boolean dryRun,
+            @Value("${place.import.page-size:10}") int pageSize,
+            @Value("${place.import.limit:10}") int limit) {
+        this.collection = collection;
+        this.configuredProviders = configuredProviders;
+        this.dryRun = dryRun;
+        this.pageSize = pageSize;
+        this.limit = limit;
     }
 
-    @Override public void run(ApplicationArguments args) {
+    @Override
+    public void run(ApplicationArguments args) {
         List<String> names = "ALL".equalsIgnoreCase(configuredProviders.trim())
                 ? collection.providerNames()
                 : Arrays.stream(configuredProviders.split(",")).map(String::trim).filter(s -> !s.isBlank()).toList();
         for (String name : names) {
             try {
-                PlaceImportResult result=collection.collect(name,dryRun,pageSize,limit);
-                log.info("PLACE_IMPORT_RESULT provider={} dryRun={} fetched={} inserted={} updated={} duplicates={} skipped={} failed={}",
-                        result.provider(),result.dryRun(),result.fetched(),result.inserted(),result.updated(),
-                        result.duplicates(),result.skipped(),result.failed());
+                PlaceImportResult result = collection.collect(name, dryRun, pageSize, limit);
+                log
+                        .info("PLACE_IMPORT_RESULT provider={} dryRun={} fetched={} inserted={} updated={} duplicates={} skipped={} failed={}",
+                                result.provider(), result.dryRun(), result.fetched(), result.inserted(),
+                                result.updated(),
+                                result.duplicates(), result.skipped(), result.failed());
             } catch (RuntimeException exception) {
                 log.error("PLACE_IMPORT_FAILED provider={} type={}", name, exception.getClass().getSimpleName());
             }

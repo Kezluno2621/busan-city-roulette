@@ -224,7 +224,7 @@ function initializeCourseFeature(feature) {
 
     /** Spring Security CSRF 토큰이 있는 경우 기존 요청 헤더에 함께 담는다. */
     function requestHeaders() {
-        const headers = {"Content-Type": "application/json"};
+        const headers = { "Content-Type": "application/json" };
         const csrfToken = form.querySelector("input[name='_csrf']")?.value;
 
         if (csrfToken) {
@@ -524,17 +524,18 @@ function initializeCourseFeature(feature) {
             )
         );
 
-        const distance = place.sequence === 1 && !hasSelectedOrigin
-            ? createTextElement(
-                "p",
-                "course-distance",
-                "출발지를 선택하지 않아 이 장소부터 코스를 시작합니다."
-            )
-            : createTextElement(
-                "p",
-                "course-distance",
-                `${place.sequence === 1 ? "출발지" : "이전 장소"}에서 직선거리 ${formatDistance(place.distanceFromPreviousMeters)}`
-            );
+        const distance =
+            place.sequence === 1 && !hasSelectedOrigin
+                ? createTextElement(
+                      "p",
+                      "course-distance",
+                      "출발지를 선택하지 않아 이 장소부터 코스를 시작합니다."
+                  )
+                : createTextElement(
+                      "p",
+                      "course-distance",
+                      `${place.sequence === 1 ? "출발지" : "이전 장소"}에서 직선거리 ${formatDistance(place.distanceFromPreviousMeters)}`
+                  );
         const address = createTextElement(
             "p",
             "course-address",
@@ -589,11 +590,15 @@ function initializeCourseFeature(feature) {
             image.classList.add("is-placeholder");
         }
 
-        image.addEventListener("error", () => {
-            fallback.hidden = false;
-            image.classList.add("is-placeholder");
-            image.src = placeholderUrl;
-        }, {once: true});
+        image.addEventListener(
+            "error",
+            () => {
+                fallback.hidden = false;
+                image.classList.add("is-placeholder");
+                image.src = placeholderUrl;
+            },
+            { once: true }
+        );
 
         frame.append(image, fallback);
         return frame;
@@ -624,7 +629,6 @@ function initializeCourseFeature(feature) {
             progress.setAttribute("aria-label", `추천 적합도 ${displayScore}점`);
             score.append(progress);
         }
-
 
         metrics.append(score);
         return metrics;
@@ -667,7 +671,8 @@ function initializeCourseFeature(feature) {
         }).addTo(map);
 
         const points = [];
-        const hasSelectedOrigin = payload.origin?.selectedByUser === true
+        const hasSelectedOrigin =
+            payload.origin?.selectedByUser === true
             && Number.isFinite(payload.origin.latitude)
             && Number.isFinite(payload.origin.longitude);
 
@@ -693,7 +698,7 @@ function initializeCourseFeature(feature) {
                 html: String(place.sequence),
                 iconSize: [28, 28]
             });
-            const marker = L.marker(point, {icon}).addTo(map);
+            const marker = L.marker(point, { icon }).addTo(map);
             const popupLink = createTextElement("a", "", place.placeName);
             popupLink.href = `/places/${place.placeId}`;
             marker.bindPopup(popupLink);

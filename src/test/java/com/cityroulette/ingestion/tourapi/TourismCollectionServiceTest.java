@@ -28,12 +28,18 @@ import static org.mockito.Mockito.when;
 @SpringBootTest
 @ActiveProfiles("test")
 class TourismCollectionServiceTest {
-    @Autowired TourismCollectionService collectionService;
-    @Autowired PlaceRepository placeRepository;
-    @Autowired PlaceSourceRepository sourceRepository;
-    @Autowired PlaceMergeCandidateRepository candidateRepository;
-    @Autowired ImportRunRepository runRepository;
-    @MockitoBean TourismService tourismService;
+    @Autowired
+    TourismCollectionService collectionService;
+    @Autowired
+    PlaceRepository placeRepository;
+    @Autowired
+    PlaceSourceRepository sourceRepository;
+    @Autowired
+    PlaceMergeCandidateRepository candidateRepository;
+    @Autowired
+    ImportRunRepository runRepository;
+    @MockitoBean
+    TourismService tourismService;
 
     @BeforeEach
     void clean() {
@@ -85,7 +91,8 @@ class TourismCollectionServiceTest {
     @Test
     void recordsFailedRunWhenApiRequestFails() {
         doThrow(new TourismApiException("표본 호출 실패"))
-                .when(tourismService).verifyBusanLegalDongCode();
+                .when(tourismService)
+                .verifyBusanLegalDongCode();
 
         assertThatThrownBy(() -> collectionService.collect(false, 10, 10))
                 .isInstanceOf(TourismApiException.class);
@@ -99,8 +106,9 @@ class TourismCollectionServiceTest {
 
     @Test
     void recordsSimilarManualPlaceAsCandidateWithoutAutoMerging() {
-        placeRepository.save(new Place("부산 장소 20", "관광지",
-                "부산광역시 해운대구 해운대로 1", 35.16, 129.16, null));
+        placeRepository
+                .save(new Place("부산 장소 20", "관광지",
+                        "부산광역시 해운대구 해운대로 1", 35.16, 129.16, null));
         when(tourismService.getBusanPlacesPage(1, 1))
                 .thenReturn(new TourismPage(List.of(dto("20")), 1, 1, 1));
 

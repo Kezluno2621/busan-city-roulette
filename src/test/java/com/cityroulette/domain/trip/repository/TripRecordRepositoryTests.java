@@ -24,12 +24,14 @@ class TripRecordRepositoryTests {
 
     @Test
     void returnsOnlyRecordsOwnedByRequestedMember() {
-        Member memberA = memberRepository.saveAndFlush(new Member(
-                "tripmembera", "encoded-password",
-                "trip-a@example.com", "회원A"));
-        Member memberB = memberRepository.saveAndFlush(new Member(
-                "tripmemberb", "encoded-password",
-                "trip-b@example.com", "회원B"));
+        Member memberA = memberRepository
+                .saveAndFlush(new Member(
+                        "tripmembera", "encoded-password",
+                        "trip-a@example.com", "회원A"));
+        Member memberB = memberRepository
+                .saveAndFlush(new Member(
+                        "tripmemberb", "encoded-password",
+                        "trip-b@example.com", "회원B"));
 
         TripRecord recordA = tripRecordRepository.saveAndFlush(record(memberA, "A의 여행"));
         TripRecord recordB = tripRecordRepository.saveAndFlush(record(memberB, "B의 여행"));

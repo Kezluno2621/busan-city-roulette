@@ -18,8 +18,13 @@ public class GeneratedCourseRegistry {
     private final Map<String, Entry> entries = new ConcurrentHashMap<>();
     private final Clock clock;
 
-    public GeneratedCourseRegistry() { this(Clock.systemUTC()); }
-    GeneratedCourseRegistry(Clock clock) { this.clock = clock; }
+    public GeneratedCourseRegistry() {
+        this(Clock.systemUTC());
+    }
+
+    GeneratedCourseRegistry(Clock clock) {
+        this.clock = clock;
+    }
 
     public String issue(CourseGenerationRequest request, CourseGenerationResponse response) {
         cleanup();
@@ -31,9 +36,11 @@ public class GeneratedCourseRegistry {
     }
 
     public GeneratedCourseSnapshot consume(String token) {
-        if (token == null || token.isBlank()) throw new InvalidGeneratedCourseException();
+        if (token == null || token.isBlank())
+            throw new InvalidGeneratedCourseException();
         Entry entry = entries.remove(token);
-        if (entry == null || entry.expiresAt().isBefore(Instant.now(clock))) throw new InvalidGeneratedCourseException();
+        if (entry == null || entry.expiresAt().isBefore(Instant.now(clock)))
+            throw new InvalidGeneratedCourseException();
         return entry.snapshot();
     }
 
@@ -42,6 +49,9 @@ public class GeneratedCourseRegistry {
         entries.entrySet().removeIf(entry -> entry.getValue().expiresAt().isBefore(now));
     }
 
-    public record GeneratedCourseSnapshot(CourseGenerationRequest request, CourseGenerationResponse response) { }
-    private record Entry(GeneratedCourseSnapshot snapshot, Instant expiresAt) { }
+    public record GeneratedCourseSnapshot(CourseGenerationRequest request, CourseGenerationResponse response) {
+    }
+
+    private record Entry(GeneratedCourseSnapshot snapshot, Instant expiresAt) {
+    }
 }

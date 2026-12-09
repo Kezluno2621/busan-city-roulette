@@ -10,11 +10,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class BusanAttractionPlaceMapper implements ProviderPlaceMapper<BusanAttractionItem> {
     private static final String OPEN_LICENSE = "공공데이터포털 이용허락범위 제한 없음";
-    private final PlaceTextNormalizer text; private final PlaceCoordinateNormalizer coordinates;
+    private final PlaceTextNormalizer text;
+    private final PlaceCoordinateNormalizer coordinates;
+
     public BusanAttractionPlaceMapper(PlaceTextNormalizer text, PlaceCoordinateNormalizer coordinates) {
-        this.text = text; this.coordinates = coordinates;
+        this.text = text;
+        this.coordinates = coordinates;
     }
-    @Override public NormalizedPlace map(BusanAttractionItem item) {
+
+    @Override
+    public NormalizedPlace map(BusanAttractionItem item) {
         String name = first(item.mainTitle(), item.title());
         String address = text.trimToNull(item.address());
         var point = coordinates.normalize(item.latitude(), item.longitude());
@@ -25,7 +30,9 @@ public class BusanAttractionPlaceMapper implements ProviderPlaceMapper<BusanAttr
                 text.trimToNull(item.imageUrl()), "https://www.data.go.kr/data/15063481/openapi.do",
                 "ATTRACTION", null, OPEN_LICENSE, OPEN_LICENSE, "부산광역시 부산명소정보");
     }
+
     private String first(String one, String two) {
-        String value = text.trimToNull(one); return value == null ? text.trimToNull(two) : value;
+        String value = text.trimToNull(one);
+        return value == null ? text.trimToNull(two) : value;
     }
 }

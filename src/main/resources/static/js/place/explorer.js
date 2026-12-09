@@ -84,7 +84,12 @@ document.querySelectorAll("[data-place-map]").forEach((container) => {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
-    const placeIcon = L.divIcon({ className: "map-pin map-pin-place", html: "<span aria-hidden='true'>★</span>", iconSize: [36, 36], iconAnchor: [18, 18] });
+    const placeIcon = L.divIcon({
+        className: "map-pin map-pin-place",
+        html: "<span aria-hidden='true'>★</span>",
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
+    });
     const placePopup = document.createElement("div");
     const placeName = document.createElement("strong");
     placeName.textContent = container.dataset.placeName;
@@ -92,5 +97,12 @@ document.querySelectorAll("[data-place-map]").forEach((container) => {
     placeLink.href = container.dataset.placeUrl;
     placeLink.textContent = "상세 정보";
     placePopup.append(placeName, document.createElement("br"), placeLink);
-    L.marker([latitude, longitude], { icon: placeIcon, title: container.dataset.placeName, alt: container.dataset.placeName + " 위치" }).addTo(map).bindPopup(placePopup).openPopup();
+    L.marker([latitude, longitude], {
+        icon: placeIcon,
+        title: container.dataset.placeName,
+        alt: container.dataset.placeName + " 위치"
+    })
+        .addTo(map)
+        .bindPopup(placePopup)
+        .openPopup();
 });

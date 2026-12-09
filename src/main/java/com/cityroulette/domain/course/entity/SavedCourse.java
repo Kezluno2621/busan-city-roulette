@@ -62,9 +62,10 @@ public class SavedCourse {
     @Column(name = "data_limitations", length = 10000)
     private String dataLimitations;
 
-    @OneToMany(mappedBy = "savedCourse",
-               cascade = CascadeType.ALL,
-               orphanRemoval = true)
+    @OneToMany(
+            mappedBy = "savedCourse",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true)
     @OrderBy("visitOrder ASC")
     private List<SavedCoursePlace> places = new ArrayList<>();
 
@@ -78,13 +79,20 @@ public class SavedCourse {
     @Column(nullable = false)
     private Long version;
 
-    protected SavedCourse() { }
+    protected SavedCourse() {
+    }
 
-    public SavedCourse(Member member, String title,
-            String originName, BigDecimal originLatitude,
-            BigDecimal originLongitude, int requestedPlaceCount,
-            int actualPlaceCount, int randomness,
-            Integer availableMinutes, Long budget,
+    public SavedCourse(
+            Member member,
+            String title,
+            String originName,
+            BigDecimal originLatitude,
+            BigDecimal originLongitude,
+            int requestedPlaceCount,
+            int actualPlaceCount,
+            int randomness,
+            Integer availableMinutes,
+            Long budget,
             String dataLimitations) {
 
         this.member = member;
@@ -122,22 +130,75 @@ public class SavedCourse {
         updatedAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public Member getMember() { return member; }
-    public String getTitle() { return title; }
-    public String getOriginName() { return originName; }
-    public BigDecimal getOriginLatitude() { return originLatitude; }
-    public BigDecimal getOriginLongitude() { return originLongitude; }
-    public int getRequestedPlaceCount() { return requestedPlaceCount; }
-    public int getActualPlaceCount() { return actualPlaceCount; }
-    public int getRandomness() { return randomness; }
-    public Integer getAvailableMinutes() { return availableMinutes; }
-    public Long getBudget() { return budget; }
-    public CourseEstimateStatus getEstimateTimeStatus() { return estimateTimeStatus; }
-    public CourseEstimateStatus getEstimateCostStatus() { return estimateCostStatus; }
-    public String getDataLimitations() { return dataLimitations; }
-    public List<SavedCoursePlace> getPlaces() { return places; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public Long getVersion() { return version; }
+    public Long getId() {
+        return id;
+    }
+
+    public Member getMember() {
+        return member;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getOriginName() {
+        return originName;
+    }
+
+    public BigDecimal getOriginLatitude() {
+        return originLatitude;
+    }
+
+    public BigDecimal getOriginLongitude() {
+        return originLongitude;
+    }
+
+    public int getRequestedPlaceCount() {
+        return requestedPlaceCount;
+    }
+
+    public int getActualPlaceCount() {
+        return actualPlaceCount;
+    }
+
+    public int getRandomness() {
+        return randomness;
+    }
+
+    public Integer getAvailableMinutes() {
+        return availableMinutes;
+    }
+
+    public Long getBudget() {
+        return budget;
+    }
+
+    public CourseEstimateStatus getEstimateTimeStatus() {
+        return estimateTimeStatus;
+    }
+
+    public CourseEstimateStatus getEstimateCostStatus() {
+        return estimateCostStatus;
+    }
+
+    public String getDataLimitations() {
+        return dataLimitations;
+    }
+
+    public List<SavedCoursePlace> getPlaces() {
+        return places;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Long getVersion() {
+        return version;
+    }
 }

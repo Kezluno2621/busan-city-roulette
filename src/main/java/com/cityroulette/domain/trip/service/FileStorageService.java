@@ -24,12 +24,14 @@ public class FileStorageService {
 
     public static final long MAX_IMAGE_SIZE = 5L * 1024 * 1024;
 
-    private static final Map<String, String> CONTENT_TYPE_EXTENSIONS = Map.of(
-            "image/jpeg", ".jpg",
-            "image/png", ".png",
-            "image/webp", ".webp");
-    private static final Pattern STORED_FILE_PATTERN = Pattern.compile(
-            "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)");
+    private static final Map<String, String> CONTENT_TYPE_EXTENSIONS = Map
+            .of(
+                    "image/jpeg", ".jpg",
+                    "image/png", ".png",
+                    "image/webp", ".webp");
+    private static final Pattern STORED_FILE_PATTERN = Pattern
+            .compile(
+                    "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png|webp)");
 
     private final Path uploadRoot;
 
@@ -71,8 +73,9 @@ public class FileStorageService {
             throw new FileStorageException("이미지 파일을 저장하지 못했습니다.", exception);
         }
 
-        return Optional.of(new StoredFileInfo(
-                originalFileName, storedFileName, contentType, file.getSize()));
+        return Optional
+                .of(new StoredFileInfo(
+                        originalFileName, storedFileName, contentType, file.getSize()));
     }
 
     public Resource load(String storedFileName) {
@@ -110,10 +113,10 @@ public class FileStorageService {
 
         String lowerName = fileName.toLowerCase(Locale.ROOT);
         boolean extensionMatches = switch (contentType) {
-            case "image/jpeg" -> lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg");
-            case "image/png" -> lowerName.endsWith(".png");
-            case "image/webp" -> lowerName.endsWith(".webp");
-            default -> false;
+        case "image/jpeg" -> lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg");
+        case "image/png" -> lowerName.endsWith(".png");
+        case "image/webp" -> lowerName.endsWith(".webp");
+        default -> false;
         };
         if (!extensionMatches) {
             throw new FileValidationException("파일 확장자와 이미지 형식을 확인해주세요.");
@@ -123,7 +126,8 @@ public class FileStorageService {
 
     private Path resolveStoredFile(String storedFileName) {
         String normalizedName = storedFileName == null
-                ? "" : storedFileName.toLowerCase(Locale.ROOT);
+                ? ""
+                : storedFileName.toLowerCase(Locale.ROOT);
         if (!STORED_FILE_PATTERN.matcher(normalizedName).matches()) {
             throw new TripRecordNotFoundException();
         }

@@ -39,7 +39,8 @@ class PlaceControllerTest {
         when(placeService.searchPlaces(null, null, null, 2, 5))
                 .thenReturn(new PlacePageResponse(List.of(place), 2, 5, 1, 1, false, true));
 
-        mockMvc.perform(get("/api/places").param("page", "2").param("size", "5"))
+        mockMvc
+                .perform(get("/api/places").param("page", "2").param("size", "5"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].externalId").value("1997221"))
                 .andExpect(jsonPath("$.content[0].indoor").value(true))
@@ -51,7 +52,8 @@ class PlaceControllerTest {
 
     @Test
     void rejectsInvalidPagination() throws Exception {
-        mockMvc.perform(get("/api/places").param("size", "101"))
+        mockMvc
+                .perform(get("/api/places").param("size", "101"))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(placeService);

@@ -27,9 +27,10 @@ public class SavedCoursePageController {
 
     @GetMapping
     public String list( // 저장 코스 목록 페이지 요청
-    		@RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "") String title,
-            Principal principal, Model model) {
+            Principal principal,
+            Model model) {
         model.addAttribute("courses", courses.list(principal.getName(), Math.max(0, page), 12, title)); // 음수 방지 Math
         model.addAttribute("titleQuery", title);
         return "course/list";
@@ -44,21 +45,24 @@ public class SavedCoursePageController {
 
     @PostMapping("/{id}/title")
     public String rename(
-    		@PathVariable Long id, 
-    		@RequestParam String title, 
-    		@RequestParam Long version,
-            Principal principal, Model model, HttpServletResponse response) {
+            @PathVariable Long id,
+            @RequestParam String title,
+            @RequestParam Long version,
+            Principal principal,
+            Model model,
+            HttpServletResponse response) {
         if (title == null || title.isBlank() || title.length() > 100) {
             loadDetail(id, principal, model); // 유효성 검사 실패시
             model.addAttribute("titleError", "제목은 1~100자로 입력해주세요.");
             return DETAIL_VIEW;
         }
         try {
-            courses.rename(principal.getName(), id, 
-            		new SavedCourseTitleUpdateRequest(title, version));
-            
+            courses
+                    .rename(principal.getName(), id,
+                            new SavedCourseTitleUpdateRequest(title, version));
+
             return "redirect:/my/courses/" + id; // 동일 POST 요청의 재전송을 줄이기 위해서
-            
+
         } catch (SavedCourseConflictException exception) {
             loadDetail(id, principal, model);
             model.addAttribute("titleError", exception.getMessage());
@@ -72,7 +76,7 @@ public class SavedCoursePageController {
     @PostMapping("/{id}/delete") // 코스 삭제 요청 처리
     public String delete(@PathVariable Long id, Principal principal) {
         courses.delete(principal.getName(), id);
-        
+
         return "redirect:/my/courses"; // 동일 POST 요청의 재전송을 줄이기 위해서
     }
 

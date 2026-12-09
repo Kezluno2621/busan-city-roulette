@@ -49,7 +49,8 @@ public class TourismService {
         }
         TourismBody body = apiResponse.response().body();
         List<TourismPlaceDto> items = body.items() == null || body.items().item() == null
-                ? List.of() : List.copyOf(body.items().item());
+                ? List.of()
+                : List.copyOf(body.items().item());
         return new TourismPage(items, body.pageNo(), body.numOfRows(), body.totalCount());
     }
 
@@ -59,7 +60,12 @@ public class TourismService {
                 || response.response().body().items().item() == null) {
             throw new TourismApiException("TourAPI 법정동 코드 응답에 지역 목록이 없습니다.");
         }
-        boolean verified = response.response().body().items().item().stream()
+        boolean verified = response
+                .response()
+                .body()
+                .items()
+                .item()
+                .stream()
                 .anyMatch(this::isBusanRegion);
         if (!verified) {
             throw new TourismApiException("TourAPI 법정동 코드 26(부산광역시)을 응답에서 확인하지 못했습니다.");

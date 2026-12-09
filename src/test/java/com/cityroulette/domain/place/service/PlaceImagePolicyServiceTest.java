@@ -16,16 +16,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 @SpringBootTest
 @ActiveProfiles("test")
 class PlaceImagePolicyServiceTest {
-    @Autowired PlaceImagePolicyService images;
-    @Autowired PlaceRepository places;
-    @Autowired PlaceSourceRepository sources;
+    @Autowired
+    PlaceImagePolicyService images;
+    @Autowired
+    PlaceRepository places;
+    @Autowired
+    PlaceSourceRepository sources;
 
-    @BeforeEach void clean() {
+    @BeforeEach
+    void clean() {
         sources.deleteAll();
         places.deleteAll();
     }
 
-    @Test void allowsLicensedPublicImageAndBlocksUnknownLicense() {
+    @Test
+    void allowsLicensedPublicImageAndBlocksUnknownLicense() {
         Place allowed = place("허가 이미지", "https://images.example.org/place.jpg");
         source(allowed, "공공누리 제1유형");
         Place unknown = place("미확인 이미지", "https://images.example.org/unknown.jpg");
@@ -35,7 +40,8 @@ class PlaceImagePolicyServiceTest {
                 .containsExactly(allowed.getId());
     }
 
-    @Test void blocksInternalAndMalformedImageUrlsEvenWithLicense() {
+    @Test
+    void blocksInternalAndMalformedImageUrlsEvenWithLicense() {
         Place internal = place("내부 주소", "http://127.0.0.1/private.jpg");
         source(internal, "공공누리 제1유형");
         Place malformed = place("잘못된 주소", "javascript:alert(1)");
@@ -43,11 +49,15 @@ class PlaceImagePolicyServiceTest {
         Place localIpv6 = place("IPv6 내부 주소", "http://[::1]/private.jpg");
         source(localIpv6, "CC BY 4.0");
 
-        assertThat(images.displayablePlaceIds(java.util.List.of(
-                internal.getId(), malformed.getId(), localIpv6.getId()))).isEmpty();
+        assertThat(images
+                .displayablePlaceIds(java.util.List
+                        .of(
+                                internal.getId(), malformed.getId(), localIpv6.getId())))
+                .isEmpty();
     }
 
-    @Test void missingImageUsesFallbackByBeingExcluded() {
+    @Test
+    void missingImageUsesFallbackByBeingExcluded() {
         Place missing = place("이미지 없음", null);
         source(missing, "공공누리 제1유형");
 
@@ -62,8 +72,9 @@ class PlaceImagePolicyServiceTest {
 
     private void source(Place place, String imageLicense) {
         PlaceSource source = new PlaceSource(place, "TEST", "source-" + place.getId());
-        source.synchronize("https://example.org/source", "관광지", null, LocalDateTime.now(),
-                "테스트 제공자", "공공데이터", imageLicense);
+        source
+                .synchronize("https://example.org/source", "관광지", null, LocalDateTime.now(),
+                        "테스트 제공자", "공공데이터", imageLicense);
         sources.save(source);
     }
 }

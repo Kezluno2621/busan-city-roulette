@@ -15,7 +15,8 @@ public record RecommendationSettings(
             @DefaultValue("180") int availableMinutes,
             @DefaultValue("60") int stayMinutes,
             @DefaultValue("1") int uiCandidateLimit,
-            @DefaultValue("10") int recommendationLimit) { }
+            @DefaultValue("10") int recommendationLimit) {
+    }
 
     public record Limits(
             @DefaultValue("60") int minAvailableMinutes,
@@ -25,11 +26,13 @@ public record RecommendationSettings(
             @DefaultValue("5") int maxCandidates,
             @DefaultValue("3") int uiMaxCandidates,
             @DefaultValue("200") int candidatePool,
-            @DefaultValue("50000") double maxDistanceMeters) { }
+            @DefaultValue("50000") double maxDistanceMeters) {
+    }
 
     public record Origin(
             @DefaultValue("35.1796") double latitude,
-            @DefaultValue("129.0756") double longitude) { }
+            @DefaultValue("129.0756") double longitude) {
+    }
 
     public record Course(
             @DefaultValue("200") int recommendationPoolLimit,
@@ -38,5 +41,6 @@ public record RecommendationSettings(
             @DefaultValue("40") int personalizedRandomness,
             @DefaultValue("12.0") double categoryNoveltyBonus,
             @DefaultValue("1.35") double maxDiversityDistanceFactor,
-            @DefaultValue("1000") double maxDiversityDistanceAllowanceMeters) { }
+            @DefaultValue("1000") double maxDiversityDistanceAllowanceMeters) {
+    }
 }

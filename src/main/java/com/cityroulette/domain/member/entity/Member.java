@@ -15,10 +15,12 @@ import java.time.LocalDateTime;
  * 회원의 저장 구조를 표현하는 JPA 엔티티입니다. 식별자와 컬럼 매핑을 정의합니다.
  */
 @Entity
-@Table(name = "members", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_members_username", columnNames = "username"),
-        @UniqueConstraint(name = "uk_members_email", columnNames = "email")
-})
+@Table(
+        name = "members",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_members_username", columnNames = "username"),
+                @UniqueConstraint(name = "uk_members_email", columnNames = "email")
+        })
 public class Member {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,11 +52,31 @@ public class Member {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public String getUsername() { return username; }
-    public String getPassword() { return password; }
-    public String getEmail() { return email; }
-    public String getDisplayName() { return displayName; }
-    public Role getRole() { return role; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public Role getRole() {
+        return role;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 }

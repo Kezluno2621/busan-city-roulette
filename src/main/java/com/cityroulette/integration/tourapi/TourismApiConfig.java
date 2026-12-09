@@ -28,7 +28,8 @@ public class TourismApiConfig {
             @Value("${tour.api.mobile-os:ETC}") String mobileOs,
             @Value("${tour.api.mobile-app:CityRoulette}") String mobileApp) {
         String serviceKey = properties.getTour().isConfigured()
-                ? properties.getTour().getKey() : legacyServiceKey;
+                ? properties.getTour().getKey()
+                : legacyServiceKey;
         return new TourismApiClient(restClient, serviceKey, mobileOs, mobileApp);
     }
 }

@@ -66,9 +66,10 @@ class PlaceRepositoryTests {
 
     @Test
     void rejectsDuplicateExternalId() {
-        placeRepository.saveAndFlush(new Place(
-                "duplicate-id", "첫 번째 장소", "관광지", "부산광역시",
-                35.1, 129.1, null));
+        placeRepository
+                .saveAndFlush(new Place(
+                        "duplicate-id", "첫 번째 장소", "관광지", "부산광역시",
+                        35.1, 129.1, null));
 
         Place duplicate = new Place(
                 "duplicate-id", "두 번째 장소", "관광지", "부산광역시",
@@ -79,7 +80,7 @@ class PlaceRepositoryTests {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {true, false})
+    @ValueSource(booleans = { true, false })
     @NullSource
     void savesAndFindsIndoor(Boolean indoor) {
         Place place = new Place("테스트 장소", "관광지", "부산광역시 테스트 주소",

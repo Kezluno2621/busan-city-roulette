@@ -34,8 +34,10 @@ class FileStorageServiceTests {
 
     @Test
     void storesPngImage() {
-        StoredFileInfo stored = service().store(
-                file("image", "busan.png", "image/png", new byte[]{1, 2, 3})).orElseThrow();
+        StoredFileInfo stored = service()
+                .store(
+                        file("image", "busan.png", "image/png", new byte[] { 1, 2, 3 }))
+                .orElseThrow();
 
         assertThat(stored.storedFileName()).endsWith(".png");
         assertThat(stored.contentType()).isEqualTo("image/png");
@@ -45,10 +47,14 @@ class FileStorageServiceTests {
     void createsDifferentNamesForSameOriginalName() {
         FileStorageService service = service();
 
-        String first = service.store(file("image", "same.webp", "image/webp", new byte[]{1}))
-                .orElseThrow().storedFileName();
-        String second = service.store(file("image", "same.webp", "image/webp", new byte[]{2}))
-                .orElseThrow().storedFileName();
+        String first = service
+                .store(file("image", "same.webp", "image/webp", new byte[] { 1 }))
+                .orElseThrow()
+                .storedFileName();
+        String second = service
+                .store(file("image", "same.webp", "image/webp", new byte[] { 2 }))
+                .orElseThrow()
+                .storedFileName();
 
         assertThat(first).isNotEqualTo(second);
     }
@@ -57,8 +63,9 @@ class FileStorageServiceTests {
     void rejectsImageLargerThanFiveMegabytes() {
         byte[] oversized = new byte[(int) FileStorageService.MAX_IMAGE_SIZE + 1];
 
-        assertThatThrownBy(() -> service().store(
-                file("image", "large.jpg", "image/jpeg", oversized)))
+        assertThatThrownBy(() -> service()
+                .store(
+                        file("image", "large.jpg", "image/jpeg", oversized)))
                 .isInstanceOf(FileValidationException.class)
                 .hasMessageContaining("5MB");
     }
@@ -67,12 +74,14 @@ class FileStorageServiceTests {
     void rejectsUnsupportedContentTypeAndExtensionMismatch() {
         FileStorageService service = service();
 
-        assertThatThrownBy(() -> service.store(
-                file("image", "script.js", "application/javascript", new byte[]{1})))
+        assertThatThrownBy(() -> service
+                .store(
+                        file("image", "script.js", "application/javascript", new byte[] { 1 })))
                 .isInstanceOf(FileValidationException.class)
                 .hasMessageContaining("이미지");
-        assertThatThrownBy(() -> service.store(
-                file("image", "fake.exe", "image/jpeg", new byte[]{1})))
+        assertThatThrownBy(() -> service
+                .store(
+                        file("image", "fake.exe", "image/jpeg", new byte[] { 1 })))
                 .isInstanceOf(FileValidationException.class)
                 .hasMessageContaining("확장자");
     }
@@ -81,8 +90,10 @@ class FileStorageServiceTests {
     void downloadedFileHasSameSha256AsUploadedFile() throws Exception {
         FileStorageService service = service();
         byte[] original = "content".getBytes();
-        StoredFileInfo stored = service.store(
-                file("image", "load.jpg", "image/jpeg", original)).orElseThrow();
+        StoredFileInfo stored = service
+                .store(
+                        file("image", "load.jpg", "image/jpeg", original))
+                .orElseThrow();
         byte[] downloaded = service.load(stored.storedFileName()).getContentAsByteArray();
 
         assertThat(downloaded).isEqualTo(original);
@@ -105,8 +116,9 @@ class FileStorageServiceTests {
 
     @Test
     void returnsNotFoundForMissingStoredFile() {
-        assertThatThrownBy(() -> service().load(
-                "8c51da48-a45d-4fb2-a465-2a7a44946e5d.jpg"))
+        assertThatThrownBy(() -> service()
+                .load(
+                        "8c51da48-a45d-4fb2-a465-2a7a44946e5d.jpg"))
                 .isInstanceOf(TripRecordNotFoundException.class);
     }
 

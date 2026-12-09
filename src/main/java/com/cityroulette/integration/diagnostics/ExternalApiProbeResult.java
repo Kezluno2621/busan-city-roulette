@@ -6,8 +6,14 @@ import java.util.Set;
  * 여러 외부 API의 연결 상태를 같은 형식으로 표현하는 공통 진단 결과이다.
  */
 public record ExternalApiProbeResult(
-        String provider, Status status, boolean configured, Integer httpStatus,
-        String providerCode, boolean parsed, int sampleCount, int totalCount,
+        String provider,
+        Status status,
+        boolean configured,
+        Integer httpStatus,
+        String providerCode,
+        boolean parsed,
+        int sampleCount,
+        int totalCount,
         Set<String> responseFields,
         String message) {
 
@@ -20,7 +26,10 @@ public record ExternalApiProbeResult(
     }
 
     public static ExternalApiProbeResult connected(
-            String provider, int count, Set<String> fields, String providerCode) {
+            String provider,
+            int count,
+            Set<String> fields,
+            String providerCode) {
         return new ExternalApiProbeResult(provider, Status.CONNECTED, true, 200,
                 providerCode, true, fields.isEmpty() ? 0 : 1, count, Set.copyOf(fields), "OK");
     }
@@ -34,8 +43,13 @@ public record ExternalApiProbeResult(
         return failure(provider, Status.UNAVAILABLE, null, null, false, message);
     }
 
-    public static ExternalApiProbeResult failure(String provider, Status status,
-            Integer httpStatus, String providerCode, boolean parsed, String message) {
+    public static ExternalApiProbeResult failure(
+            String provider,
+            Status status,
+            Integer httpStatus,
+            String providerCode,
+            boolean parsed,
+            String message) {
         return new ExternalApiProbeResult(provider, status, true, httpStatus,
                 providerCode, parsed, 0, 0, Set.of(), message);
     }

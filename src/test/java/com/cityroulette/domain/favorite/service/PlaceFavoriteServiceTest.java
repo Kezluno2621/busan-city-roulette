@@ -18,15 +18,20 @@ import static org.assertj.core.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("test")
 class PlaceFavoriteServiceTest {
-    @Autowired PlaceFavoriteService service;
-    @Autowired PlaceFavoriteRepository favorites;
-    @Autowired MemberRepository members;
-    @Autowired PlaceRepository places;
+    @Autowired
+    PlaceFavoriteService service;
+    @Autowired
+    PlaceFavoriteRepository favorites;
+    @Autowired
+    MemberRepository members;
+    @Autowired
+    PlaceRepository places;
     Member firstMember;
     Member secondMember;
     Place place;
 
-    @BeforeEach void setUp() {
+    @BeforeEach
+    void setUp() {
         favorites.deleteAll();
         String suffix = Long.toString(System.nanoTime());
         firstMember = members.save(new Member("favA" + suffix, "encoded", "favA" + suffix + "@test.local", "회원A"));
@@ -34,7 +39,8 @@ class PlaceFavoriteServiceTest {
         place = places.save(new Place("즐겨찾기 장소 " + suffix, "관광지", "부산", 35.1, 129.1, false));
     }
 
-    @Test void addsOnlyOnceAndPreservesOriginalPlace() {
+    @Test
+    void addsOnlyOnceAndPreservesOriginalPlace() {
         long placeCount = places.count();
         var first = service.add(firstMember.getUsername(), place.getId());
         var duplicate = service.add(firstMember.getUsername(), place.getId());
@@ -46,7 +52,8 @@ class PlaceFavoriteServiceTest {
         assertThat(places.count()).isEqualTo(placeCount);
     }
 
-    @Test void isolatesMembersAndDeletesOnlyOwnedFavorite() {
+    @Test
+    void isolatesMembersAndDeletesOnlyOwnedFavorite() {
         service.add(firstMember.getUsername(), place.getId());
         service.remove(secondMember.getUsername(), place.getId());
 
@@ -57,7 +64,8 @@ class PlaceFavoriteServiceTest {
         assertThat(places.findById(place.getId())).isPresent();
     }
 
-    @Test void rejectsMissingPlaceAndReportsFavoriteIds() {
+    @Test
+    void rejectsMissingPlaceAndReportsFavoriteIds() {
         assertThatThrownBy(() -> service.add(firstMember.getUsername(), Long.MAX_VALUE))
                 .isInstanceOf(PlaceNotFoundException.class);
         service.add(firstMember.getUsername(), place.getId());
@@ -66,23 +74,26 @@ class PlaceFavoriteServiceTest {
         assertThat(service.favoritePlaceIds(null, List.of(place.getId()))).isEmpty();
     }
 
-    @Test void concurrentAddsStillProduceOneDatabaseRow() throws Exception {
+    @Test
+    void concurrentAddsStillProduceOneDatabaseRow() throws Exception {
         ExecutorService executor = Executors.newFixedThreadPool(6);
         CountDownLatch ready = new CountDownLatch(6);
         CountDownLatch start = new CountDownLatch(1);
         try {
-            var tasks = java.util.stream.IntStream.range(0, 6).mapToObj(index ->
-                    (Callable<Void>) () -> {
-                        ready.countDown();
-                        start.await(5, TimeUnit.SECONDS);
-                        try { service.add(firstMember.getUsername(), place.getId()); }
-                        catch (RuntimeException ignored) { /* UNIQUE 충돌도 중복 방지 성공으로 취급합니다. */ }
-                        return null;
-                    }).toList();
+            var tasks = java.util.stream.IntStream.range(0, 6).mapToObj(index -> (Callable<Void>) () -> {
+                ready.countDown();
+                start.await(5, TimeUnit.SECONDS);
+                try {
+                    service.add(firstMember.getUsername(), place.getId());
+                } catch (RuntimeException ignored) {
+                    /* UNIQUE 충돌도 중복 방지 성공으로 취급합니다. */ }
+                return null;
+            }).toList();
             var futures = tasks.stream().map(executor::submit).toList();
             assertThat(ready.await(5, TimeUnit.SECONDS)).isTrue();
             start.countDown();
-            for (var future : futures) future.get(10, TimeUnit.SECONDS);
+            for (var future : futures)
+                future.get(10, TimeUnit.SECONDS);
             assertThat(favorites.count()).isEqualTo(1);
         } finally {
             executor.shutdownNow();

@@ -24,20 +24,26 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@ActiveProfiles({"test", "local"})
+@ActiveProfiles({ "test", "local" })
 class DevApiStatusControllerTest {
-    @Autowired MockMvc mockMvc;
-    @MockitoBean ExternalApiDiagnosticsService diagnosticsService;
-    @MockitoBean MemberService memberService;
+    @Autowired
+    MockMvc mockMvc;
+    @MockitoBean
+    ExternalApiDiagnosticsService diagnosticsService;
+    @MockitoBean
+    MemberService memberService;
 
     @Test
     void adminCanExplicitlyRunDiagnostics() throws Exception {
         when(memberService.getProfile(anyString()))
                 .thenReturn(new MemberProfile("admin", "관리자", "admin@example.com"));
-        when(diagnosticsService.probeAll()).thenReturn(List.of(
-                ExternalApiProbeResult.connected("TOUR_API", 1, Set.of("contentid", "title"), "0000")));
+        when(diagnosticsService.probeAll())
+                .thenReturn(List
+                        .of(
+                                ExternalApiProbeResult.connected("TOUR_API", 1, Set.of("contentid", "title"), "0000")));
 
-        mockMvc.perform(get("/dev/api-status").with(user("admin").roles("ADMIN")))
+        mockMvc
+                .perform(get("/dev/api-status").with(user("admin").roles("ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].provider").value("TOUR_API"))
                 .andExpect(jsonPath("$[0].status").value("CONNECTED"))
@@ -50,7 +56,8 @@ class DevApiStatusControllerTest {
     @Test
     void guestAndOrdinaryUserCannotRunDiagnostics() throws Exception {
         mockMvc.perform(get("/dev/api-status")).andExpect(status().is3xxRedirection());
-        mockMvc.perform(get("/dev/api-status").with(user("member").roles("USER")))
+        mockMvc
+                .perform(get("/dev/api-status").with(user("member").roles("USER")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(diagnosticsService);
     }

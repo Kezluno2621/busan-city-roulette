@@ -26,5 +26,7 @@ public record NormalizedPlace(
         String imageLicense,
         String attribution) {
 
-    public enum RecordType { PLACE, THEME_CONTENT, COURSE_CONTENT }
+    public enum RecordType {
+        PLACE, THEME_CONTENT, COURSE_CONTENT
+    }
 }

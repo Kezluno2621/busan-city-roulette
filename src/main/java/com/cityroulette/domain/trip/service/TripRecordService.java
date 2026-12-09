@@ -63,7 +63,8 @@ public class TripRecordService {
 
     @Transactional(readOnly = true)
     public TripRecord findOne(String username, Long id) {
-        return tripRecordRepository.findByIdAndMember(id, requireMember(username))
+        return tripRecordRepository
+                .findByIdAndMember(id, requireMember(username))
                 .orElseThrow(TripRecordNotFoundException::new);
     }
 
@@ -81,7 +82,8 @@ public class TripRecordService {
     }
 
     private Member requireMember(String username) {
-        return memberRepository.findByUsername(username)
+        return memberRepository
+                .findByUsername(username)
                 .orElseThrow(TripRecordNotFoundException::new);
     }
 

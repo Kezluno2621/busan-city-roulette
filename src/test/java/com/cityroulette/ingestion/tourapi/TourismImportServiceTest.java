@@ -74,10 +74,11 @@ class TourismImportServiceTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {true, false})
+    @ValueSource(booleans = { true, false })
     void preservesManuallyManagedIndoorValue(Boolean indoor) {
-        placeRepository.saveAndFlush(new Place(
-                "1997221", "기존 이름", "관광지", "기존 주소", 35.0, 129.0, indoor));
+        placeRepository
+                .saveAndFlush(new Place(
+                        "1997221", "기존 이름", "관광지", "기존 주소", 35.0, 129.0, indoor));
         when(tourismService.getBusanTouristPlaces(1, 10))
                 .thenReturn(List.of(dto("1997221", "새 이름", "129.01", "35.09")));
 
@@ -89,9 +90,11 @@ class TourismImportServiceTest {
 
     @Test
     void skipsPlacesWithoutContentIdOrTitle() {
-        when(tourismService.getBusanTouristPlaces(1, 10)).thenReturn(List.of(
-                dto(" ", "이름 있음", "129.01", "35.09"),
-                dto("2000000", "", "129.01", "35.09")));
+        when(tourismService.getBusanTouristPlaces(1, 10))
+                .thenReturn(List
+                        .of(
+                                dto(" ", "이름 있음", "129.01", "35.09"),
+                                dto("2000000", "", "129.01", "35.09")));
 
         TourismSyncResult result = importService.syncBusanTouristPlaces(1, 10);
 
@@ -113,12 +116,15 @@ class TourismImportServiceTest {
 
     @Test
     void reportsInsertedUpdatedAndSkippedCounts() {
-        placeRepository.saveAndFlush(new Place(
-                "1997221", "기존 이름", "관광지", "기존 주소", null, null, true));
-        when(tourismService.getBusanTouristPlaces(2, 3)).thenReturn(List.of(
-                dto("1997221", "새 이름", "129.01", "35.09"),
-                dto("2000000", "새 장소", "129.02", "35.10"),
-                dto(null, "저장 불가", "129.03", "35.11")));
+        placeRepository
+                .saveAndFlush(new Place(
+                        "1997221", "기존 이름", "관광지", "기존 주소", null, null, true));
+        when(tourismService.getBusanTouristPlaces(2, 3))
+                .thenReturn(List
+                        .of(
+                                dto("1997221", "새 이름", "129.01", "35.09"),
+                                dto("2000000", "새 장소", "129.02", "35.10"),
+                                dto(null, "저장 불가", "129.03", "35.11")));
 
         TourismSyncResult result = importService.syncBusanTouristPlaces(2, 3);
 

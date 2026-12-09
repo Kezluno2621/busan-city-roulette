@@ -13,8 +13,9 @@ class TourismApiResponseTest {
 
     @Test
     void deserializesAreaBasedListResponse() throws Exception {
-        try (InputStream json = getClass().getResourceAsStream(
-                "/tourism/area-based-list-sample.json")) {
+        try (InputStream json = getClass()
+                .getResourceAsStream(
+                        "/tourism/area-based-list-sample.json")) {
             assertThat(json).isNotNull();
 
             TourismApiResponse result = objectMapper.readValue(json, TourismApiResponse.class);

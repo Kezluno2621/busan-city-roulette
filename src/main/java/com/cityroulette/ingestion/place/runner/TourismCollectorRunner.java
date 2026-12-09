@@ -20,18 +20,23 @@ public class TourismCollectorRunner implements ApplicationRunner {
     private final int pageSize;
     private final int limit;
 
-    public TourismCollectorRunner(TourismCollectionService service,
+    public TourismCollectorRunner(
+            TourismCollectionService service,
             @Value("${tour.import.dry-run:true}") boolean dryRun,
             @Value("${tour.import.page-size:20}") int pageSize,
             @Value("${tour.import.limit:20}") int limit) {
-        this.service = service; this.dryRun = dryRun; this.pageSize = pageSize; this.limit = limit;
+        this.service = service;
+        this.dryRun = dryRun;
+        this.pageSize = pageSize;
+        this.limit = limit;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         TourismCollectionResult result = service.collect(dryRun, pageSize, limit);
-        log.info("TourAPI import completed: runId={}, dryRun={}, pages={}, received={}, inserted={}, updated={}, duplicates={}, skipped={}, failed={}",
-                result.runId(), result.dryRun(), result.pagesRequested(), result.received(), result.inserted(),
-                result.updated(), result.duplicates(), result.skipped(), result.failed());
+        log
+                .info("TourAPI import completed: runId={}, dryRun={}, pages={}, received={}, inserted={}, updated={}, duplicates={}, skipped={}, failed={}",
+                        result.runId(), result.dryRun(), result.pagesRequested(), result.received(), result.inserted(),
+                        result.updated(), result.duplicates(), result.skipped(), result.failed());
     }
 }

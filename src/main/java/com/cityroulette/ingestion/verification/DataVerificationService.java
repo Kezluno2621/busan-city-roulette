@@ -10,10 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-@Transactional(readOnly=true)
+@Transactional(readOnly = true)
 public class DataVerificationService {
     private final PlaceRepository places;
     private final PlaceSourceRepository sources;
+
     public DataVerificationService(PlaceRepository places, PlaceSourceRepository sources) {
         this.places = places;
         this.sources = sources;
@@ -25,9 +26,10 @@ public class DataVerificationService {
                 grouped(places.countByCategory()), grouped(places.countByDistrict()));
     }
 
-    private Map<String,Long> grouped(List<Object[]> rows){
-        Map<String,Long> result=new LinkedHashMap<>();
-        for(Object[] row:rows)result.put(row[0]==null?"(UNKNOWN)":row[0].toString(),(Long)row[1]);
+    private Map<String, Long> grouped(List<Object[]> rows) {
+        Map<String, Long> result = new LinkedHashMap<>();
+        for (Object[] row : rows)
+            result.put(row[0] == null ? "(UNKNOWN)" : row[0].toString(), (Long) row[1]);
         return result;
     }
 }

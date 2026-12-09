@@ -8,5 +8,5 @@ public record TourismRegionDto(
         @JsonAlias("code") String lDongRegnCd,
         @JsonAlias("name") String lDongRegnNm,
         String lDongSignguCd,
-        String lDongSignguNm
-) { }
+        String lDongSignguNm) {
+}

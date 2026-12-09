@@ -11,8 +11,13 @@ import org.springframework.stereotype.Component;
 public class BusanFoodiePlaceMapper implements ProviderPlaceMapper<BusanFoodieItem> {
     private static final String OPEN_LICENSE = "공공데이터포털 이용허락범위 제한 없음";
     private final PlaceTextNormalizer text;
-    public BusanFoodiePlaceMapper(PlaceTextNormalizer text) { this.text = text; }
-    @Override public NormalizedPlace map(BusanFoodieItem item) {
+
+    public BusanFoodiePlaceMapper(PlaceTextNormalizer text) {
+        this.text = text;
+    }
+
+    @Override
+    public NormalizedPlace map(BusanFoodieItem item) {
         String name = text.trimToNull(item.mainTitle());
         return new NormalizedPlace(NormalizedPlace.RecordType.THEME_CONTENT, "BUSAN_FOODIE",
                 text.trimToNull(item.externalId()), name, text.normalizeName(name), "미식테마",

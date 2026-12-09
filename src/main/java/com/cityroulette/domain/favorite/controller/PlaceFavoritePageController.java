@@ -13,7 +13,10 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/my/favorites")
 public class PlaceFavoritePageController {
     private final PlaceFavoriteService favorites;
-    public PlaceFavoritePageController(PlaceFavoriteService favorites) { this.favorites = favorites; }
+
+    public PlaceFavoritePageController(PlaceFavoriteService favorites) {
+        this.favorites = favorites;
+    }
 
     @GetMapping
     public String list(@RequestParam(defaultValue = "0") int page, Principal principal, Model model) {

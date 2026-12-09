@@ -15,23 +15,33 @@ public class RecommendationScorer {
     private final RecommendationSettings settings;
     private final RecommendationCandidateFilter categories;
 
-    public RecommendationScorer(RecommendationWeights weights, RecommendationSettings settings,
+    public RecommendationScorer(
+            RecommendationWeights weights,
+            RecommendationSettings settings,
             RecommendationCandidateFilter categories) {
         this.weights = weights;
         this.settings = settings;
         this.categories = categories;
     }
 
-    public ScoredCandidate score(Place place, double distanceMeters, Set<String> preferred,
-            Map<String, Long> categoryCounts, int candidateCount) {
+    /** 선호 카테고리, 직선거리, 후보 유형의 분포, 정보 충실도로 추천 점수를 계산한다. */
+    public ScoredCandidate score(
+            Place place,
+            double distanceMeters,
+            Set<String> preferred,
+            Map<String, Long> categoryCounts,
+            int candidateCount) {
         String normalizedCategory = categories.normalizeCategory(place.getCategory());
         double category = preferred.isEmpty() || preferred.contains(normalizedCategory) ? 100 : 0;
         double maximumDistance = settings.limits().maxDistanceMeters();
         double distance = clamp(100 * (1 - Math.min(distanceMeters, maximumDistance) / maximumDistance));
+
+        // 후보 중 이미 많이 등장한 카테고리일수록 다양성 점수가 낮다.
         long count = categoryCounts.getOrDefault(normalizedCategory, 1L);
         double diversity = candidateCount <= 1 ? 100
                 : clamp(100 * (1 - (count - 1.0) / candidateCount));
         double quality = dataQuality(place);
+
         double numerator = category * weights.category() + distance * weights.distance()
                 + diversity * weights.diversity() + quality * weights.dataQuality();
         double denominator = weights.category() + weights.distance()
@@ -44,9 +54,12 @@ public class RecommendationScorer {
 
     private double dataQuality(Place place) {
         double score = 60;
-        if (present(place.getAddress())) score += 20;
-        if (present(place.getDescription())) score += 10;
-        if (present(place.getImageUrl())) score += 10;
+        if (present(place.getAddress()))
+            score += 20;
+        if (present(place.getDescription()))
+            score += 10;
+        if (present(place.getImageUrl()))
+            score += 10;
         return clamp(score);
     }
 
@@ -62,7 +75,10 @@ public class RecommendationScorer {
         return Math.round(value * 100.0) / 100.0;
     }
 
-    public record ScoredCandidate(Place place, double distanceMeters, double score,
+    public record ScoredCandidate(
+            Place place,
+            double distanceMeters,
+            double score,
             RecommendationScoreBreakdown breakdown) {
     }
 }

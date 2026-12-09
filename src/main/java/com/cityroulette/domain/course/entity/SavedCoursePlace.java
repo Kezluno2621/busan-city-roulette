@@ -10,16 +10,16 @@ import java.math.BigDecimal;
  * 식별자와 컬럼 매핑을 정의합니다.
  */
 @Entity
-@Table(name = "saved_course_places", uniqueConstraints = {
-        @UniqueConstraint(
-            name = "uk_saved_course_visit_order",
-            columnNames = {"saved_course_id", "visit_order"}
-        ),
-        @UniqueConstraint(
-            name = "uk_saved_course_place",
-            columnNames = {"saved_course_id", "place_id"}
-        )
-})
+@Table(
+        name = "saved_course_places",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uk_saved_course_visit_order",
+                        columnNames = { "saved_course_id", "visit_order" }),
+                @UniqueConstraint(
+                        name = "uk_saved_course_place",
+                        columnNames = { "saved_course_id", "place_id" })
+        })
 public class SavedCoursePlace {
 
     @Id
@@ -46,41 +46,61 @@ public class SavedCoursePlace {
     @Column(name = "address_snapshot", length = 500)
     private String addressSnapshot;
 
-    @Column(name = "latitude_snapshot",
-            nullable = false, precision = 10, scale = 7)
+    @Column(
+            name = "latitude_snapshot",
+            nullable = false,
+            precision = 10,
+            scale = 7)
     private BigDecimal latitudeSnapshot;
 
-    @Column(name = "longitude_snapshot",
-            nullable = false, precision = 10, scale = 7)
+    @Column(
+            name = "longitude_snapshot",
+            nullable = false,
+            precision = 10,
+            scale = 7)
     private BigDecimal longitudeSnapshot;
 
-    @Column(name = "recommendation_score",
-            nullable = false, precision = 6, scale = 2)
+    @Column(
+            name = "recommendation_score",
+            nullable = false,
+            precision = 6,
+            scale = 2)
     private BigDecimal recommendationScore;
 
     @Column(name = "recommendation_reason", length = 5000)
     private String recommendationReason;
 
-    @Column(name = "distance_from_previous_meters",
-            nullable = false, precision = 12, scale = 1)
+    @Column(
+            name = "distance_from_previous_meters",
+            nullable = false,
+            precision = 12,
+            scale = 1)
     private BigDecimal distanceFromPreviousMeters;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "transit_verification_status",
-            nullable = false, length = 30)
+    @Column(
+            name = "transit_verification_status",
+            nullable = false,
+            length = 30)
     private RecommendationTransitStatus transitVerificationStatus;
 
     @Column(name = "data_limitations", length = 5000)
     private String dataLimitations;
 
-    protected SavedCoursePlace() { }
+    protected SavedCoursePlace() {
+    }
 
     public SavedCoursePlace(
-            SavedCourse savedCourse, Place place,
-            int visitOrder, String placeNameSnapshot,
-            String categorySnapshot, String addressSnapshot,
-            BigDecimal latitudeSnapshot, BigDecimal longitudeSnapshot,
-            BigDecimal recommendationScore, String recommendationReason,
+            SavedCourse savedCourse,
+            Place place,
+            int visitOrder,
+            String placeNameSnapshot,
+            String categorySnapshot,
+            String addressSnapshot,
+            BigDecimal latitudeSnapshot,
+            BigDecimal longitudeSnapshot,
+            BigDecimal recommendationScore,
+            String recommendationReason,
             BigDecimal distanceFromPreviousMeters,
             RecommendationTransitStatus transitVerificationStatus,
             String dataLimitations) {
@@ -100,18 +120,59 @@ public class SavedCoursePlace {
         this.dataLimitations = dataLimitations;
     }
 
-    public Long getId() { return id; }
-    public SavedCourse getSavedCourse() { return savedCourse; }
-    public Place getPlace() { return place; }
-    public int getVisitOrder() { return visitOrder; }
-    public String getPlaceNameSnapshot() { return placeNameSnapshot; }
-    public String getCategorySnapshot() { return categorySnapshot; }
-    public String getAddressSnapshot() { return addressSnapshot; }
-    public BigDecimal getLatitudeSnapshot() { return latitudeSnapshot; }
-    public BigDecimal getLongitudeSnapshot() { return longitudeSnapshot; }
-    public BigDecimal getRecommendationScore() { return recommendationScore; }
-    public String getRecommendationReason() { return recommendationReason; }
-    public BigDecimal getDistanceFromPreviousMeters() { return distanceFromPreviousMeters; }
-    public RecommendationTransitStatus getTransitVerificationStatus() { return transitVerificationStatus; }
-    public String getDataLimitations() { return dataLimitations; }
+    public Long getId() {
+        return id;
+    }
+
+    public SavedCourse getSavedCourse() {
+        return savedCourse;
+    }
+
+    public Place getPlace() {
+        return place;
+    }
+
+    public int getVisitOrder() {
+        return visitOrder;
+    }
+
+    public String getPlaceNameSnapshot() {
+        return placeNameSnapshot;
+    }
+
+    public String getCategorySnapshot() {
+        return categorySnapshot;
+    }
+
+    public String getAddressSnapshot() {
+        return addressSnapshot;
+    }
+
+    public BigDecimal getLatitudeSnapshot() {
+        return latitudeSnapshot;
+    }
+
+    public BigDecimal getLongitudeSnapshot() {
+        return longitudeSnapshot;
+    }
+
+    public BigDecimal getRecommendationScore() {
+        return recommendationScore;
+    }
+
+    public String getRecommendationReason() {
+        return recommendationReason;
+    }
+
+    public BigDecimal getDistanceFromPreviousMeters() {
+        return distanceFromPreviousMeters;
+    }
+
+    public RecommendationTransitStatus getTransitVerificationStatus() {
+        return transitVerificationStatus;
+    }
+
+    public String getDataLimitations() {
+        return dataLimitations;
+    }
 }

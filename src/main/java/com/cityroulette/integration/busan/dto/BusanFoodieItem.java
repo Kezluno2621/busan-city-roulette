@@ -14,4 +14,5 @@ public record BusanFoodieItem(
         @JsonProperty("TITLE") String title,
         @JsonProperty("SUBTITLE") String subtitle,
         @JsonProperty("ITEMCNTNTS") String description,
-        @JsonProperty("MAIN_IMG_NORMAL") String imageUrl) { }
+        @JsonProperty("MAIN_IMG_NORMAL") String imageUrl) {
+}

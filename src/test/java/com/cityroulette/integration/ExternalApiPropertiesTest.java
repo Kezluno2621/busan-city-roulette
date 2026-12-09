@@ -11,12 +11,13 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ExternalApiPropertiesTest {
     @Test
     void bindsAllTourismProviderKeys() {
-        ExternalApiProperties properties = new Binder(new MapConfigurationPropertySource(Map.of(
-                "external.api.tour.key", "tour",
-                "external.api.busan.attraction.key", "attraction",
-                "external.api.busan.restaurant.key", "restaurant",
-                "external.api.busan.foodie.key", "foodie",
-                "external.api.busan.galmaetgil.key", "galmaetgil")))
+        ExternalApiProperties properties = new Binder(new MapConfigurationPropertySource(Map
+                .of(
+                        "external.api.tour.key", "tour",
+                        "external.api.busan.attraction.key", "attraction",
+                        "external.api.busan.restaurant.key", "restaurant",
+                        "external.api.busan.foodie.key", "foodie",
+                        "external.api.busan.galmaetgil.key", "galmaetgil")))
                 .bind("external.api", ExternalApiProperties.class)
                 .orElseThrow(() -> new IllegalStateException("설정 바인딩 실패"));
 

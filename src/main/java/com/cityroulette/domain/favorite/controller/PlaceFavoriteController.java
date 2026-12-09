@@ -19,18 +19,26 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 public class PlaceFavoriteController {
     private final PlaceFavoriteService favorites;
-    public PlaceFavoriteController(PlaceFavoriteService favorites) { this.favorites = favorites; }
+
+    public PlaceFavoriteController(PlaceFavoriteService favorites) {
+        this.favorites = favorites;
+    }
 
     @PostMapping
-    public ResponseEntity<FavoriteResponse> add(@Valid @RequestBody FavoriteCreateRequest request, Principal principal) {
+    public ResponseEntity<FavoriteResponse> add(
+            @Valid @RequestBody FavoriteCreateRequest request,
+            Principal principal) {
         var result = favorites.add(principal.getName(), request.placeId());
-        if (!result.created()) return ResponseEntity.ok(result.favorite());
+        if (!result.created())
+            return ResponseEntity.ok(result.favorite());
         return ResponseEntity.created(URI.create("/api/favorites/" + request.placeId())).body(result.favorite());
     }
 
     @GetMapping
-    public FavoritePageResponse list(@RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size, Principal principal) {
+    public FavoritePageResponse list(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "20") @Min(1) @Max(50) int size,
+            Principal principal) {
         return favorites.list(principal.getName(), page, size);
     }
 

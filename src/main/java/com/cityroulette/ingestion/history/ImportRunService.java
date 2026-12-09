@@ -9,7 +9,10 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ImportRunService {
     private final ImportRunRepository repository;
-    public ImportRunService(ImportRunRepository repository) { this.repository = repository; }
+
+    public ImportRunService(ImportRunRepository repository) {
+        this.repository = repository;
+    }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public ImportRun start(boolean dryRun, Integer limit) {
@@ -36,8 +39,9 @@ public class ImportRunService {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void addPage(long id, TourismImportPageResult result) {
         ImportRun run = repository.findById(id).orElseThrow();
-        run.addPage(result.received(), result.inserted(), result.updated(), result.duplicates(),
-                result.skipped(), result.failed());
+        run
+                .addPage(result.received(), result.inserted(), result.updated(), result.duplicates(),
+                        result.skipped(), result.failed());
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)

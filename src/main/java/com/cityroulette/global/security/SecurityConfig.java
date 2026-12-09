@@ -22,22 +22,35 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         // 넓은 경로 패턴보다 관리자 전용 규칙과 공개 코스 생성 예외를 먼저 평가합니다.
-        http.authorizeHttpRequests(authorize -> authorize
-                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                        .requestMatchers(HttpMethod.GET, "/dev/api-status").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/tourism/sync").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/api/courses/generate").permitAll()
-                        .requestMatchers("/api/courses/**").authenticated()
-                        .requestMatchers("/api/favorites/**").authenticated()
+        http
+                .authorizeHttpRequests(authorize -> authorize
+                        .dispatcherTypeMatchers(DispatcherType.ERROR)
+                        .permitAll()
+                        .requestMatchers(HttpMethod.GET, "/dev/api-status")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/tourism/sync")
+                        .hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/courses/generate")
+                        .permitAll()
+                        .requestMatchers("/api/courses/**")
+                        .authenticated()
+                        .requestMatchers("/api/favorites/**")
+                        .authenticated()
                         .requestMatchers("/", "/places", "/places/**", "/recommend", "/recommend/search-location",
                                 "/signup", "/login", "/error",
                                 "/css/**", "/js/**", "/images/**", "/favicon.ico",
                                 "/api/places/**", "/api/tourism/**",
-                                "/api/recommendations/**").permitAll()
-                        .requestMatchers("/my", "/my/**").authenticated()
-                        .anyRequest().denyAll())
-                .formLogin(login -> login.loginPage("/login")
-                        .defaultSuccessUrl("/", false).failureUrl("/login?error").permitAll())
+                                "/api/recommendations/**")
+                        .permitAll()
+                        .requestMatchers("/my", "/my/**")
+                        .authenticated()
+                        .anyRequest()
+                        .denyAll())
+                .formLogin(login -> login
+                        .loginPage("/login")
+                        .defaultSuccessUrl("/", false)
+                        .failureUrl("/login?error")
+                        .permitAll())
                 .logout(logout -> logout.logoutSuccessUrl("/").permitAll());
         return http.build();
     }

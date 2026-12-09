@@ -17,4 +17,5 @@ public record BusanGalmaetgilItem(
         String course,
         String gugan,
         String main_img_n,
-        String itemcntnts) { }
+        String itemcntnts) {
+}

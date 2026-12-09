@@ -26,8 +26,9 @@ class RecommendationServiceTest {
         when(placeCandidateService.findNearestPlaces(LATITUDE, LONGITUDE, 3))
                 .thenReturn(List.of());
 
-        RecommendationResponse response = service.recommend(
-                LATITUDE, LONGITUDE, 180, 60, 3);
+        RecommendationResponse response = service
+                .recommend(
+                        LATITUDE, LONGITUDE, 180, 60, 3);
 
         assertThat(response.recommended()).isFalse();
         assertThat(response.recommendation()).isNull();
@@ -36,12 +37,14 @@ class RecommendationServiceTest {
     @Test
     void returnsPlaceWithoutInventedTravelValues() {
         when(placeCandidateService.findNearestPlaces(LATITUDE, LONGITUDE, 3))
-                .thenReturn(List.of(new NearbyPlaceDto(
-                        7L, "external-7", "대체 추천 장소", "관광지", "부산광역시",
-                        35.12, 129.01, 2.4)));
+                .thenReturn(List
+                        .of(new NearbyPlaceDto(
+                                7L, "external-7", "대체 추천 장소", "관광지", "부산광역시",
+                                35.12, 129.01, 2.4)));
 
-        RecommendationResponse response = service.recommend(
-                LATITUDE, LONGITUDE, 180, 60, 3);
+        RecommendationResponse response = service
+                .recommend(
+                        LATITUDE, LONGITUDE, 180, 60, 3);
 
         assertThat(response.recommended()).isTrue();
         verify(placeCandidateService).findNearestPlaces(LATITUDE, LONGITUDE, 3);

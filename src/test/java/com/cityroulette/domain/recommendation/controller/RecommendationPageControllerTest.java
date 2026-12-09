@@ -44,7 +44,8 @@ class RecommendationPageControllerTest {
 
     @Test
     void displaysRecommendationFormWithSafeDefaults() throws Exception {
-        mockMvc.perform(get("/recommend"))
+        mockMvc
+                .perform(get("/recommend"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("recommendation/index"))
                 .andExpect(model().attribute("availableMinutes", 180))
@@ -72,7 +73,8 @@ class RecommendationPageControllerTest {
                 35.1151, 129.0414);
         when(locationSearchService.search("부산역")).thenReturn(List.of(busanStation));
 
-        mockMvc.perform(post("/recommend/search-location")
+        mockMvc
+                .perform(post("/recommend/search-location")
                         .param("locationQuery", " 부산역 ")
                         .param("availableMinutes", "240")
                         .param("stayMinutes", "90")
@@ -95,12 +97,14 @@ class RecommendationPageControllerTest {
         when(locationSearchService.search("동아대"))
                 .thenThrow(new KakaoLocalApiException("status=401", new RuntimeException(), 401));
 
-        mockMvc.perform(post("/recommend/search-location")
+        mockMvc
+                .perform(post("/recommend/search-location")
                         .param("locationQuery", "동아대")
                         .with(csrf()))
                 .andExpect(status().isOk())
-                .andExpect(model().attribute("locationSearchError",
-                        "카카오 REST API 키 인증에 실패했습니다. STS의 KAKAO_REST_API_KEY가 앱의 REST API 키인지 확인해주세요."))
+                .andExpect(model()
+                        .attribute("locationSearchError",
+                                "카카오 REST API 키 인증에 실패했습니다. STS의 KAKAO_REST_API_KEY가 앱의 REST API 키인지 확인해주세요."))
                 .andExpect(content().string(containsString("REST API 키 인증에 실패했습니다")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(containsString("status=401"))));
     }
@@ -111,7 +115,8 @@ class RecommendationPageControllerTest {
         when(recommendationService.recommend(35.1160, 128.9680, 180, 60, 1))
                 .thenReturn(response);
 
-        mockMvc.perform(post("/recommend")
+        mockMvc
+                .perform(post("/recommend")
                         .param("locationQuery", "감천문화마을")
                         .param("departureName", "감천문화마을 입구")
                         .param("latitude", "35.1160")
@@ -138,7 +143,8 @@ class RecommendationPageControllerTest {
         when(recommendationService.recommend(35.1160, 128.9680, 120, 60, 1))
                 .thenReturn(response);
 
-        mockMvc.perform(post("/recommend")
+        mockMvc
+                .perform(post("/recommend")
                         .param("departureName", "부산역")
                         .param("latitude", "35.1160")
                         .param("longitude", "128.9680")
@@ -157,7 +163,8 @@ class RecommendationPageControllerTest {
 
     @Test
     void rendersInputErrorForInvalidLatitudeWithoutCallingService() throws Exception {
-        mockMvc.perform(post("/recommend")
+        mockMvc
+                .perform(post("/recommend")
                         .param("departureName", "잘못된 위치")
                         .param("latitude", "200")
                         .param("longitude", "128.9680")
@@ -176,7 +183,8 @@ class RecommendationPageControllerTest {
 
     @Test
     void rendersInputErrorForInvalidLongitudeWithoutCallingService() throws Exception {
-        mockMvc.perform(post("/recommend")
+        mockMvc
+                .perform(post("/recommend")
                         .param("departureName", "잘못된 위치")
                         .param("latitude", "35.1160")
                         .param("longitude", "not-a-number")
@@ -195,7 +203,8 @@ class RecommendationPageControllerTest {
 
     @Test
     void asksUserToSelectSearchResultBeforeRecommendation() throws Exception {
-        mockMvc.perform(post("/recommend")
+        mockMvc
+                .perform(post("/recommend")
                         .param("locationQuery", "부산역")
                         .param("availableMinutes", "180")
                         .param("stayMinutes", "60")
@@ -211,7 +220,8 @@ class RecommendationPageControllerTest {
 
     @Test
     void homePageLinksToRecommendationPage() throws Exception {
-        mockMvc.perform(get("/"))
+        mockMvc
+                .perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("href=\"/recommend\"")))
                 .andExpect(content().string(containsString("추천 시작하기")));

@@ -14,38 +14,42 @@ class DistanceCalculatorTest {
 
     @Test
     void returnsZeroForSameCoordinates() {
-        double distance = DistanceCalculator.calculateKm(
-                GAMCHEON_LATITUDE,
-                GAMCHEON_LONGITUDE,
-                GAMCHEON_LATITUDE,
-                GAMCHEON_LONGITUDE);
+        double distance = DistanceCalculator
+                .calculateKm(
+                        GAMCHEON_LATITUDE,
+                        GAMCHEON_LONGITUDE,
+                        GAMCHEON_LATITUDE,
+                        GAMCHEON_LONGITUDE);
 
         assertThat(distance).isCloseTo(0.0, within(0.000001));
     }
 
     @Test
     void returnsReasonablePositiveDistanceBetweenBusanCoordinates() {
-        double distance = DistanceCalculator.calculateKm(
-                GAMCHEON_LATITUDE,
-                GAMCHEON_LONGITUDE,
-                GWANGALLI_LATITUDE,
-                GWANGALLI_LONGITUDE);
+        double distance = DistanceCalculator
+                .calculateKm(
+                        GAMCHEON_LATITUDE,
+                        GAMCHEON_LONGITUDE,
+                        GWANGALLI_LATITUDE,
+                        GWANGALLI_LONGITUDE);
 
         assertThat(distance).isBetween(5.0, 20.0);
     }
 
     @Test
     void returnsSameDistanceWhenCoordinatesAreReversed() {
-        double forward = DistanceCalculator.calculateKm(
-                GAMCHEON_LATITUDE,
-                GAMCHEON_LONGITUDE,
-                GWANGALLI_LATITUDE,
-                GWANGALLI_LONGITUDE);
-        double backward = DistanceCalculator.calculateKm(
-                GWANGALLI_LATITUDE,
-                GWANGALLI_LONGITUDE,
-                GAMCHEON_LATITUDE,
-                GAMCHEON_LONGITUDE);
+        double forward = DistanceCalculator
+                .calculateKm(
+                        GAMCHEON_LATITUDE,
+                        GAMCHEON_LONGITUDE,
+                        GWANGALLI_LATITUDE,
+                        GWANGALLI_LONGITUDE);
+        double backward = DistanceCalculator
+                .calculateKm(
+                        GWANGALLI_LATITUDE,
+                        GWANGALLI_LONGITUDE,
+                        GAMCHEON_LATITUDE,
+                        GAMCHEON_LONGITUDE);
 
         assertThat(forward).isCloseTo(backward, within(0.000000001));
     }

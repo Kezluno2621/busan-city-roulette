@@ -23,19 +23,20 @@ public class TourismPlaceMapper {
     private static final double BUSAN_MAX_LONGITUDE = 129.35;
     private static final DateTimeFormatter TOUR_API_TIME = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
 
-    private static final Pattern BUSAN_DISTRICT_PATTERN = Pattern.compile(
-            "부산(?:광역시)?\\s+([가-힣]+(?:구|군))");
+    private static final Pattern BUSAN_DISTRICT_PATTERN = Pattern
+            .compile(
+                    "부산(?:광역시)?\\s+([가-힣]+(?:구|군))");
 
-    private static final Map<String, String> CATEGORIES = Map.of(
-            "12", "관광지",
-            "14", "문화시설",
-            "15", "행사/공연/축제",
-            "25", "여행코스",
-            "28", "레포츠",
-            "32", "숙박",
-            "38", "쇼핑",
-            "39", "음식점"
-    );
+    private static final Map<String, String> CATEGORIES = Map
+            .of(
+                    "12", "관광지",
+                    "14", "문화시설",
+                    "15", "행사/공연/축제",
+                    "25", "여행코스",
+                    "28", "레포츠",
+                    "32", "숙박",
+                    "38", "쇼핑",
+                    "39", "음식점");
 
     public Place toPlace(TourismPlaceDto dto) {
         String address = combineAddress(dto.addr1(), dto.addr2());
@@ -49,11 +50,11 @@ public class TourismPlaceMapper {
                 latitudeOf(dto.mapy(), dto.mapx()),
                 longitudeOf(dto.mapy(), dto.mapx()),
                 null,
-                null
-        );
-        place.updateFromApi(place.getName(), place.getCategory(), place.getAddress(),
-                place.getDistrict(), place.getLatitude(), place.getLongitude(), null,
-                trimToNull(dto.firstimage()));
+                null);
+        place
+                .updateFromApi(place.getName(), place.getCategory(), place.getAddress(),
+                        place.getDistrict(), place.getLatitude(), place.getLongitude(), null,
+                        trimToNull(dto.firstimage()));
         return place;
     }
 
@@ -62,17 +63,26 @@ public class TourismPlaceMapper {
     }
 
     public String sourceCategoryOf(TourismPlaceDto dto) {
-        if (dto == null) return null;
-        return String.join("/", java.util.stream.Stream.of(dto.contenttypeid(), dto.lclsSystm1(),
-                        dto.lclsSystm2(), dto.lclsSystm3()).map(this::trimToNull)
-                .filter(java.util.Objects::nonNull).toList());
+        if (dto == null)
+            return null;
+        return String
+                .join("/", java.util.stream.Stream
+                        .of(dto.contenttypeid(), dto.lclsSystm1(),
+                                dto.lclsSystm2(), dto.lclsSystm3())
+                        .map(this::trimToNull)
+                        .filter(java.util.Objects::nonNull)
+                        .toList());
     }
 
     public LocalDateTime sourceModifiedAtOf(TourismPlaceDto dto) {
         String value = dto == null ? null : trimToNull(dto.modifiedtime());
-        if (value == null) return null;
-        try { return LocalDateTime.parse(value, TOUR_API_TIME); }
-        catch (DateTimeParseException exception) { return null; }
+        if (value == null)
+            return null;
+        try {
+            return LocalDateTime.parse(value, TOUR_API_TIME);
+        } catch (DateTimeParseException exception) {
+            return null;
+        }
     }
 
     public String imageLicenseOf(TourismPlaceDto dto) {

@@ -32,15 +32,20 @@ public class PlaceDataQualityRunner implements ApplicationRunner {
         long listStart = System.nanoTime();
         var firstPage = places.search(null, null, null, PageRequest.of(0, 20));
         long listMillis = elapsed(listStart);
-        log.info("PLACE_QUALITY total={} missingCoordinates={} coordinateMissingRate={} missingAddresses={} addressMissingRate={} missingImages={} imageMissingRate={} mergeCandidates={}",
-                report.totalPlaces(), report.missingCoordinates(), report.missingCoordinateRate(),
-                report.missingAddresses(), report.missingAddressRate(), report.missingImages(),
-                report.missingImageRate(), report.mergeCandidates());
-        log.info("PLACE_QUALITY providers={} categories={} districts={}",
-                report.providers(), report.categoryDistribution(), report.districtDistribution());
-        log.info("PLACE_QUALITY_PERFORMANCE reportMillis={} firstPageMillis={} pageElements={} totalElements={}",
-                reportMillis, listMillis, firstPage.getNumberOfElements(), firstPage.getTotalElements());
+        log
+                .info("PLACE_QUALITY total={} missingCoordinates={} coordinateMissingRate={} missingAddresses={} addressMissingRate={} missingImages={} imageMissingRate={} mergeCandidates={}",
+                        report.totalPlaces(), report.missingCoordinates(), report.missingCoordinateRate(),
+                        report.missingAddresses(), report.missingAddressRate(), report.missingImages(),
+                        report.missingImageRate(), report.mergeCandidates());
+        log
+                .info("PLACE_QUALITY providers={} categories={} districts={}",
+                        report.providers(), report.categoryDistribution(), report.districtDistribution());
+        log
+                .info("PLACE_QUALITY_PERFORMANCE reportMillis={} firstPageMillis={} pageElements={} totalElements={}",
+                        reportMillis, listMillis, firstPage.getNumberOfElements(), firstPage.getTotalElements());
     }
 
-    private long elapsed(long started) { return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started); }
+    private long elapsed(long started) {
+        return TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+    }
 }

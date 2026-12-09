@@ -9,4 +9,5 @@ public record RecommendationScoreBreakdown(
         double diversity,
         double dataQuality,
         double transitConnectivity,
-        boolean transitIncluded) { }
+        boolean transitIncluded) {
+}

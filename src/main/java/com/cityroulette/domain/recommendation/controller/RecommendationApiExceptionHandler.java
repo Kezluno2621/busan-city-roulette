@@ -23,7 +23,7 @@ public class RecommendationApiExceptionHandler {
         return error(HttpStatus.UNPROCESSABLE_ENTITY, exception.getMessage());
     }
 
-    @ExceptionHandler({IllegalArgumentException.class, MethodArgumentNotValidException.class})
+    @ExceptionHandler({ IllegalArgumentException.class, MethodArgumentNotValidException.class })
     public ResponseEntity<Map<String, Object>> badRequest(Exception exception) {
         return error(HttpStatus.BAD_REQUEST, "추천 요청값을 확인해주세요.");
     }

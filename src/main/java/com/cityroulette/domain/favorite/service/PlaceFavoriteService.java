@@ -23,7 +23,10 @@ public class PlaceFavoriteService {
     private final PlaceRepository places;
     private final PlaceImagePolicyService images;
 
-    public PlaceFavoriteService(PlaceFavoriteRepository favorites, MemberRepository members, PlaceRepository places,
+    public PlaceFavoriteService(
+            PlaceFavoriteRepository favorites,
+            MemberRepository members,
+            PlaceRepository places,
             PlaceImagePolicyService images) {
         this.favorites = favorites;
         this.members = members;
@@ -34,8 +37,9 @@ public class PlaceFavoriteService {
     @Transactional
     public FavoriteAddResult add(String username, Long placeId) {
         var existing = favorites.findByMemberUsernameAndPlaceId(username, placeId);
-        if (existing.isPresent()) return new FavoriteAddResult(
-                FavoriteResponse.from(existing.get(), images.canDisplay(placeId)), false);
+        if (existing.isPresent())
+            return new FavoriteAddResult(
+                    FavoriteResponse.from(existing.get(), images.canDisplay(placeId)), false);
         var member = members.findByUsername(username).orElseThrow(FavoriteAccessException::new);
         var place = places.findById(placeId).orElseThrow(() -> new PlaceNotFoundException(placeId));
         var saved = favorites.saveAndFlush(new PlaceFavorite(member, place));
@@ -44,17 +48,24 @@ public class PlaceFavoriteService {
 
     @Transactional(readOnly = true)
     public FavoritePageResponse list(String username, int page, int size) {
-        var result = favorites.findByMemberUsername(username,
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
-        var allowedImages = images.displayablePlaceIds(result.getContent().stream().map(f -> f.getPlace().getId()).toList());
-        return new FavoritePageResponse(result.getContent().stream()
-                .map(f -> FavoriteResponse.from(f, allowedImages.contains(f.getPlace().getId()))).toList(),
+        var result = favorites
+                .findByMemberUsername(username,
+                        PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+        var allowedImages = images
+                .displayablePlaceIds(result.getContent().stream().map(f -> f.getPlace().getId()).toList());
+        return new FavoritePageResponse(result
+                .getContent()
+                .stream()
+                .map(f -> FavoriteResponse.from(f, allowedImages.contains(f.getPlace().getId())))
+                .toList(),
                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages(),
                 result.isFirst(), result.isLast());
     }
 
     @Transactional
-    public void remove(String username, Long placeId) { favorites.deleteOwned(username, placeId); }
+    public void remove(String username, Long placeId) {
+        favorites.deleteOwned(username, placeId);
+    }
 
     @Transactional(readOnly = true)
     public boolean isFavorite(String username, Long placeId) {
@@ -63,7 +74,8 @@ public class PlaceFavoriteService {
 
     @Transactional(readOnly = true)
     public Set<Long> favoritePlaceIds(String username, Collection<Long> placeIds) {
-        if (username == null || placeIds == null || placeIds.isEmpty()) return Set.of();
+        if (username == null || placeIds == null || placeIds.isEmpty())
+            return Set.of();
         return Set.copyOf(favorites.findPlaceIds(username, placeIds));
     }
 }

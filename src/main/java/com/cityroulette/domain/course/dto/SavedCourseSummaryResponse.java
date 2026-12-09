@@ -9,4 +9,5 @@ public record SavedCourseSummaryResponse(
         String representativePlaceName,
         LocalDateTime createdAt,
         LocalDateTime updatedAt,
-        Long version) { }
+        Long version) {
+}

@@ -60,8 +60,14 @@ class PlaceCollectionServiceTest {
         private final int total;
         private final List<String> requests = new ArrayList<>();
 
-        private RecordingProvider(int total) { this.total = total; }
-        public String provider() { return "TEST"; }
+        private RecordingProvider(int total) {
+            this.total = total;
+        }
+
+        public String provider() {
+            return "TEST";
+        }
+
         public NormalizedProviderPage fetch(int pageNo, int pageSize) {
             requests.add(pageNo + ":" + pageSize);
             int offset = (pageNo - 1) * pageSize;

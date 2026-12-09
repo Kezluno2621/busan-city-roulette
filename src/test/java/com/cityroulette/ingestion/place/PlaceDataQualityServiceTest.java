@@ -17,21 +17,31 @@ import static org.assertj.core.api.Assertions.assertThat;
 @ActiveProfiles("test")
 @Transactional
 class PlaceDataQualityServiceTest {
-    @Autowired PlaceDataQualityService quality;
-    @Autowired PlaceRepository places;
-    @Autowired PlaceSourceRepository sources;
+    @Autowired
+    PlaceDataQualityService quality;
+    @Autowired
+    PlaceRepository places;
+    @Autowired
+    PlaceSourceRepository sources;
 
-    @Test void calculatesMissingRatesDistributionsAndProviderCoverage() {
+    @Test
+    void calculatesMissingRatesDistributionsAndProviderCoverage() {
         String suffix = Long.toString(System.nanoTime());
-        Place complete = places.save(new Place("BUSAN_ATTRACTION", "quality-a-" + suffix, "완전 장소", "관광지",
-                "부산 해운대구", "해운대구", 35.1, 129.1, "설명", false));
-        complete.updateFromApi(complete.getName(), complete.getCategory(), complete.getAddress(), complete.getDistrict(),
-                complete.getLatitude(), complete.getLongitude(), complete.getDescription(), "https://example.com/a.jpg");
-        Place missing = places.save(new Place("BUSAN_RESTAURANT", "quality-b-" + suffix, "누락 장소", "음식점",
-                null, null, null, null, null, false));
+        Place complete = places
+                .save(new Place("BUSAN_ATTRACTION", "quality-a-" + suffix, "완전 장소", "관광지",
+                        "부산 해운대구", "해운대구", 35.1, 129.1, "설명", false));
+        complete
+                .updateFromApi(complete.getName(), complete.getCategory(), complete.getAddress(),
+                        complete.getDistrict(),
+                        complete.getLatitude(), complete.getLongitude(), complete.getDescription(),
+                        "https://example.com/a.jpg");
+        Place missing = places
+                .save(new Place("BUSAN_RESTAURANT", "quality-b-" + suffix, "누락 장소", "음식점",
+                        null, null, null, null, null, false));
         PlaceSource source = new PlaceSource(complete, "QUALITY_TEST", "quality-a-" + suffix);
-        source.synchronize("https://data.go.kr", "ATTRACTION", null, LocalDateTime.now(), "부산광역시",
-                "이용허락범위 제한 없음", "이용허락범위 제한 없음");
+        source
+                .synchronize("https://data.go.kr", "ATTRACTION", null, LocalDateTime.now(), "부산광역시",
+                        "이용허락범위 제한 없음", "이용허락범위 제한 없음");
         sources.save(source);
 
         var report = quality.measure();

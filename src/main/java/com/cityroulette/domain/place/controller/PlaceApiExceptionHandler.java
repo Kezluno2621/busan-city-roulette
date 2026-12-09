@@ -52,11 +52,13 @@ public class PlaceApiExceptionHandler {
             HttpStatus status,
             String message,
             HttpServletRequest request) {
-        return ResponseEntity.status(status).body(new ApiErrorResponse(
-                LocalDateTime.now(),
-                status.value(),
-                status.getReasonPhrase(),
-                message,
-                request.getRequestURI()));
+        return ResponseEntity
+                .status(status)
+                .body(new ApiErrorResponse(
+                        LocalDateTime.now(),
+                        status.value(),
+                        status.getReasonPhrase(),
+                        message,
+                        request.getRequestURI()));
     }
 }

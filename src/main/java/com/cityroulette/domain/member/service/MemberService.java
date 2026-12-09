@@ -22,8 +22,11 @@ public class MemberService {
     private final Validator validator;
     private final TransactionTemplate transactionTemplate;
 
-    public MemberService(MemberRepository memberRepository, PasswordEncoder passwordEncoder,
-                         Validator validator, PlatformTransactionManager transactionManager) {
+    public MemberService(
+            MemberRepository memberRepository,
+            PasswordEncoder passwordEncoder,
+            Validator validator,
+            PlatformTransactionManager transactionManager) {
         this.memberRepository = memberRepository;
         this.passwordEncoder = passwordEncoder;
         this.validator = validator;
@@ -48,8 +51,11 @@ public class MemberService {
         String encodedPassword = passwordEncoder.encode(request.getPassword());
         try {
             // 저장 실패 시 트랜잭션을 끝낸 뒤 중복 원인을 확인합니다.
-            return transactionTemplate.execute(status -> memberRepository.saveAndFlush(new Member(
-                    request.getUsername(), encodedPassword, request.getEmail(), request.getDisplayName())));
+            return transactionTemplate
+                    .execute(status -> memberRepository
+                            .saveAndFlush(new Member(
+                                    request.getUsername(), encodedPassword, request.getEmail(),
+                                    request.getDisplayName())));
         } catch (DataIntegrityViolationException exception) {
             // 동시에 가입 요청이 들어온 경우에도 DB unique 제약을 사용자 오류로 바꿉니다.
             checkDuplicates(request);
@@ -68,7 +74,8 @@ public class MemberService {
 
     @Transactional(readOnly = true)
     public MemberProfile getProfile(String username) {
-        Member member = memberRepository.findByUsername(username)
+        Member member = memberRepository
+                .findByUsername(username)
                 .orElseThrow(() -> new IllegalArgumentException("회원 정보를 찾을 수 없습니다."));
         return new MemberProfile(member.getUsername(), member.getDisplayName(), member.getEmail());
     }

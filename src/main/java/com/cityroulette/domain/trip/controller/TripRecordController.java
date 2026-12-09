@@ -97,11 +97,13 @@ public class TripRecordController {
             Principal principal) {
         TripAttachment attachment = tripRecordService.loadAttachment(principal.getName(), id);
         MediaType mediaType = parseMediaType(attachment.contentType());
-        ContentDisposition disposition = ContentDisposition.attachment()
+        ContentDisposition disposition = ContentDisposition
+                .attachment()
                 .filename(attachment.originalFileName(), StandardCharsets.UTF_8)
                 .build();
 
-        return ResponseEntity.ok()
+        return ResponseEntity
+                .ok()
                 .contentType(mediaType)
                 .contentLength(attachment.size())
                 .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())

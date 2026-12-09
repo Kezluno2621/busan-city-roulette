@@ -16,7 +16,8 @@ public record CourseGenerationResponse(
         boolean insufficientCandidates, // 추천 후보 장소가 부족했는지를 나타내는 변수
         String message, // 코스 생성 결과에 대한 사용자 안내 메시지
         List<String> dataLimitations, // 결과의 한계 전달
-        String saveToken) { } // 생성한 코스를 저장할 때 사용하는 서버 발급 토큰
+        String saveToken) {
+} // 생성한 코스를 저장할 때 사용하는 서버 발급 토큰
 
 // record 각 구성요소는 final 로 관리 setter 제공 x
 // 응답 객체 생성 + null -> 토큰 발급 -> 기존 데이터 유지라면서 토큰이 추가된 새로운 record 객체 반환

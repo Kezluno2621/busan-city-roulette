@@ -25,7 +25,8 @@ public class KakaoLocalApiClient {
         String key = requireApiKey();
 
         try {
-            KakaoPlaceSearchResponse response = restClient.get()
+            KakaoPlaceSearchResponse response = restClient
+                    .get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/v2/local/search/keyword.json")
                             .queryParam("query", query)

@@ -20,8 +20,9 @@ public class TourismController {
     private final TourismService tourismService;
     private final TourismImportService tourismImportService;
 
-    public TourismController(TourismService tourismService,
-                             TourismImportService tourismImportService) {
+    public TourismController(
+            TourismService tourismService,
+            TourismImportService tourismImportService) {
         this.tourismService = tourismService;
         this.tourismImportService = tourismImportService;
     }

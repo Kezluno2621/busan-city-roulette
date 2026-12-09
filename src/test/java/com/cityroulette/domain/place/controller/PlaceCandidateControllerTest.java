@@ -50,7 +50,8 @@ class PlaceCandidateControllerTest {
         when(placeCandidateService.findNearestPlaces(LATITUDE, LONGITUDE, 5))
                 .thenReturn(List.of(place));
 
-        mockMvc.perform(get("/api/places/nearby")
+        mockMvc
+                .perform(get("/api/places/nearby")
                         .param("lat", String.valueOf(LATITUDE))
                         .param("lon", String.valueOf(LONGITUDE)))
                 .andExpect(status().isOk())
@@ -67,7 +68,8 @@ class PlaceCandidateControllerTest {
         when(placeCandidateService.findNearestPlaces(LATITUDE, LONGITUDE, 5))
                 .thenReturn(List.of());
 
-        mockMvc.perform(get("/api/places/nearby")
+        mockMvc
+                .perform(get("/api/places/nearby")
                         .param("lat", String.valueOf(LATITUDE))
                         .param("lon", String.valueOf(LONGITUDE)))
                 .andExpect(status().isOk())
@@ -87,7 +89,8 @@ class PlaceCandidateControllerTest {
     })
     void rejectsInvalidCoordinatesAndLimit(String latitude, String longitude, String limit)
             throws Exception {
-        mockMvc.perform(get("/api/places/nearby")
+        mockMvc
+                .perform(get("/api/places/nearby")
                         .param("lat", latitude)
                         .param("lon", longitude)
                         .param("limit", limit))

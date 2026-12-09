@@ -7,5 +7,6 @@ import com.cityroulette.ingestion.place.dto.NormalizedProviderPage;
  */
 public interface PlaceDataProvider {
     String provider();
+
     NormalizedProviderPage fetch(int pageNo, int pageSize);
 }

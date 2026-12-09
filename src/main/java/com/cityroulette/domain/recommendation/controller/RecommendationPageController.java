@@ -109,27 +109,30 @@ public class RecommendationPageController {
 
         Double latitude = parseDouble(latitudeInput);
         Double longitude = parseDouble(longitudeInput);
-        String validationMessage = validationMessage(validator.validate(
-                latitude, longitude, availableMinutes, stayMinutes, limit, true));
+        String validationMessage = validationMessage(validator
+                .validate(
+                        latitude, longitude, availableMinutes, stayMinutes, limit, true));
         if (validationMessage != null) {
             model.addAttribute("inputError", validationMessage);
             return "recommendation/index";
         }
 
-        RecommendationResponse response = recommendationService.recommend(
-                latitude, longitude, availableMinutes, stayMinutes, limit);
+        RecommendationResponse response = recommendationService
+                .recommend(
+                        latitude, longitude, availableMinutes, stayMinutes, limit);
         model.addAttribute("recommendationResponse", response);
         return "recommendation/index";
     }
 
     private String validationMessage(ValidationError error) {
-        if (error == null) return null;
+        if (error == null)
+            return null;
         return switch (error) {
-            case LATITUDE -> "선택한 출발지의 위도 정보가 올바르지 않습니다. 다시 검색해주세요.";
-            case LONGITUDE -> "선택한 출발지의 경도 정보가 올바르지 않습니다. 다시 검색해주세요.";
-            case AVAILABLE_MINUTES -> "사용 가능 시간을 확인해주세요.";
-            case STAY_MINUTES -> "예상 체류시간을 확인해주세요.";
-            case CANDIDATE_LIMIT -> "후보 탐색 수는 1개에서 3개 사이로 선택해주세요.";
+        case LATITUDE -> "선택한 출발지의 위도 정보가 올바르지 않습니다. 다시 검색해주세요.";
+        case LONGITUDE -> "선택한 출발지의 경도 정보가 올바르지 않습니다. 다시 검색해주세요.";
+        case AVAILABLE_MINUTES -> "사용 가능 시간을 확인해주세요.";
+        case STAY_MINUTES -> "예상 체류시간을 확인해주세요.";
+        case CANDIDATE_LIMIT -> "후보 탐색 수는 1개에서 3개 사이로 선택해주세요.";
         };
     }
 
@@ -155,10 +158,10 @@ public class RecommendationPageController {
             return "카카오 장소 검색 서버에 연결할 수 없습니다. 인터넷 연결과 STS 실행 환경을 확인해주세요.";
         }
         return switch (statusCode) {
-            case 401 -> "카카오 REST API 키 인증에 실패했습니다. STS의 KAKAO_REST_API_KEY가 앱의 REST API 키인지 확인해주세요.";
-            case 403 -> "카카오 Local API 사용 권한이 거부되었습니다. 카카오 개발자 콘솔의 앱과 권한 설정을 확인해주세요.";
-            case 429 -> "카카오 장소 검색 호출 한도를 초과했습니다. 잠시 후 다시 시도해주세요.";
-            default -> "카카오 장소 검색이 일시적으로 실패했습니다. 잠시 후 다시 시도해주세요. (HTTP " + statusCode + ")";
+        case 401 -> "카카오 REST API 키 인증에 실패했습니다. STS의 KAKAO_REST_API_KEY가 앱의 REST API 키인지 확인해주세요.";
+        case 403 -> "카카오 Local API 사용 권한이 거부되었습니다. 카카오 개발자 콘솔의 앱과 권한 설정을 확인해주세요.";
+        case 429 -> "카카오 장소 검색 호출 한도를 초과했습니다. 잠시 후 다시 시도해주세요.";
+        default -> "카카오 장소 검색이 일시적으로 실패했습니다. 잠시 후 다시 시도해주세요. (HTTP " + statusCode + ")";
         };
     }
 

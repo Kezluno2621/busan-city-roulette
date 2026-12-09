@@ -29,6 +29,16 @@
         </section>
         <section class="trip-grid" th:unless="${courses.content.isEmpty()}">
             <article class="trip-card" th:each="course : ${courses.content}">
-                <div class="trip-card-topline"><span th:text="${#temporals.format(course.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span><span th:text="${course.actualPlaceCount + '곳'}">3곳</span></div><h2 th:text="${course.title}">코스 제목</h2><p class="trip-place" th:text="${course.representativePlaceName ?: '대표 장소 없음'}">대표 장소</p><div class="trip-card-footer"><a th:href="@{/my/courses/{id}(id=${course.id})}">코스 상세 보기</a></div></article></section>
-<nav class="pagination" th:if="${courses.totalPages > 1}" aria-label="코스 페이지"><a th:if="${courses.page > 0}" th:href="@{/my/courses(page=${courses.page - 1},title=${titleQuery})}">이전</a><span th:text="${courses.page + 1 + ' / ' + courses.totalPages}">1 / 1</span><a th:if="${courses.page + 1 < courses.totalPages}" th:href="@{/my/courses(page=${courses.page + 1},title=${titleQuery})}">다음</a></nav><footer th:replace="~{fragments/footer :: footer}"></footer>
-</main></body></html>
+                <div class="trip-card-topline"><span th:text="${#temporals.format(course.createdAt, 'yyyy-MM-dd HH:mm')}">날짜</span><span th:text="${course.actualPlaceCount + '곳'}">3곳</span></div>
+                <h2 th:text="${course.title}">코스 제목</h2>
+                <p class="trip-place" th:text="${course.representativePlaceName ?: '대표 장소 없음'}">대표 장소</p>
+                <div class="trip-card-footer"><a th:href="@{/my/courses/{id}(id=${course.id})}">코스 상세 보기</a></div>
+            </article>
+        </section>
+        <nav class="pagination" th:if="${courses.totalPages > 1}" aria-label="코스 페이지"><a th:if="${courses.page > 0}" th:href="@{/my/courses(page=${courses.page - 1},title=${titleQuery})}">이전</a><span th:text="${courses.page + 1 + ' / ' + courses.totalPages}">1 / 1</span><a
+                th:if="${courses.page + 1 < courses.totalPages}"
+                th:href="@{/my/courses(page=${courses.page + 1},title=${titleQuery})}">다음</a></nav>
+        <footer th:replace="~{fragments/footer :: footer}"></footer>
+    </main>
+</body>
+</html>

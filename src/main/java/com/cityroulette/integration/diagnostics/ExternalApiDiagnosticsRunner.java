@@ -13,13 +13,19 @@ import org.springframework.stereotype.Component;
 public class ExternalApiDiagnosticsRunner implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(ExternalApiDiagnosticsRunner.class);
     private final ExternalApiDiagnosticsService service;
-    public ExternalApiDiagnosticsRunner(ExternalApiDiagnosticsService service) { this.service = service; }
-    @Override public void run(ApplicationArguments args) {
+
+    public ExternalApiDiagnosticsRunner(ExternalApiDiagnosticsService service) {
+        this.service = service;
+    }
+
+    @Override
+    public void run(ApplicationArguments args) {
         for (ExternalApiProbeResult result : service.probeAll()) {
-            log.info("External API diagnostic: provider={}, status={}, configured={}, httpStatus={}, providerCode={}, parsed={}, sampleCount={}, totalCount={}, fields={}, message={}",
-                    result.provider(), result.status(), result.configured(), result.httpStatus(),
-                    result.providerCode(), result.parsed(), result.sampleCount(), result.totalCount(),
-                    result.responseFields(), result.message());
+            log
+                    .info("External API diagnostic: provider={}, status={}, configured={}, httpStatus={}, providerCode={}, parsed={}, sampleCount={}, totalCount={}, fields={}, message={}",
+                            result.provider(), result.status(), result.configured(), result.httpStatus(),
+                            result.providerCode(), result.parsed(), result.sampleCount(), result.totalCount(),
+                            result.responseFields(), result.message());
         }
     }
 }

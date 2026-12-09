@@ -41,10 +41,13 @@ public class PersonalizedRecommendationService {
     private final RecommendationSettings settings;
     private final PlaceImagePolicyService images;
 
-    public PersonalizedRecommendationService(PlaceRepository places,
-            RecommendationCandidateFilter candidateFilter, RecommendationScorer scorer,
+    public PersonalizedRecommendationService(
+            PlaceRepository places,
+            RecommendationCandidateFilter candidateFilter,
+            RecommendationScorer scorer,
             RecommendationWeights weights,
-            RecommendationSettings settings, PlaceImagePolicyService images) {
+            RecommendationSettings settings,
+            PlaceImagePolicyService images) {
         this.places = places;
         this.candidateFilter = candidateFilter;
         this.scorer = scorer;
@@ -71,17 +74,29 @@ public class PersonalizedRecommendationService {
                     globalLimitations);
         }
 
-        Map<String, Long> categoryCounts = selection.places().stream().collect(Collectors.groupingBy(
-                p -> candidateFilter.normalizeCategory(p.getCategory()), Collectors.counting()));
-        List<ScoredCandidate> scored = selection.places().stream()
-                .map(place -> scorer.score(place, distance(origin, place), selection.preferredCategories(),
-                        categoryCounts, selection.places().size()))
-                .sorted(scoreOrder()).toList();
+        Map<String, Long> categoryCounts = selection
+                .places()
+                .stream()
+                .collect(Collectors
+                        .groupingBy(
+                                p -> candidateFilter.normalizeCategory(p.getCategory()), Collectors.counting()));
+        List<ScoredCandidate> scored = selection
+                .places()
+                .stream()
+                .map(place -> scorer
+                        .score(place, distance(origin, place), selection.preferredCategories(),
+                                categoryCounts, selection.places().size()))
+                .sorted(scoreOrder())
+                .toList();
 
         List<ScoredCandidate> chosen = choose(scored, limit, randomness, request.randomSeed());
-        var displayableImages = images.displayablePlaceIds(chosen.stream()
-                .map(item -> item.place().getId()).toList());
-        List<RecommendationResultDto> results = chosen.stream()
+        var displayableImages = images
+                .displayablePlaceIds(chosen
+                        .stream()
+                        .map(item -> item.place().getId())
+                        .toList());
+        List<RecommendationResultDto> results = chosen
+                .stream()
                 .map(item -> toDto(item, selection.preferredCategories(), request, globalLimitations,
                         displayableImages.contains(item.place().getId())))
                 .toList();
@@ -107,7 +122,8 @@ public class PersonalizedRecommendationService {
             throw new IllegalArgumentException("출발 장소 ID 또는 출발 좌표가 필요합니다.");
         }
         if (hasId) {
-            Place place = places.findById(request.originPlaceId())
+            Place place = places
+                    .findById(request.originPlaceId())
                     .orElseThrow(() -> new PlaceNotFoundException(request.originPlaceId()));
             if (place.getLatitude() == null || place.getLongitude() == null) {
                 throw new PlaceCoordinatesMissingException(place.getId());
@@ -117,11 +133,17 @@ public class PersonalizedRecommendationService {
         return new Origin(request.originLatitude(), request.originLongitude());
     }
 
-    private List<ScoredCandidate> choose(List<ScoredCandidate> ranked, int limit,
-            int randomness, Long requestedSeed) {
-        if (ranked.size() <= limit || randomness == 0) return ranked.stream().limit(limit).toList();
-        int poolSize = Math.min(ranked.size(), limit + (int) Math.ceil(
-                (ranked.size() - limit) * randomness / 100.0));
+    private List<ScoredCandidate> choose(
+            List<ScoredCandidate> ranked,
+            int limit,
+            int randomness,
+            Long requestedSeed) {
+        if (ranked.size() <= limit || randomness == 0)
+            return ranked.stream().limit(limit).toList();
+        int poolSize = Math
+                .min(ranked.size(), limit + (int) Math
+                        .ceil(
+                                (ranked.size() - limit) * randomness / 100.0));
         List<ScoredCandidate> pool = new ArrayList<>(ranked.subList(0, poolSize));
         List<ScoredCandidate> selected = new ArrayList<>();
         long seed = requestedSeed == null ? ThreadLocalRandom.current().nextLong() : requestedSeed;
@@ -132,50 +154,71 @@ public class PersonalizedRecommendationService {
             int chosen = pool.size() - 1;
             for (int i = 0; i < pool.size(); i++) {
                 pick -= pool.get(i).score() + 1;
-                if (pick <= 0) { chosen = i; break; }
+                if (pick <= 0) {
+                    chosen = i;
+                    break;
+                }
             }
             selected.add(pool.remove(chosen));
         }
         return selected;
     }
 
-    private RecommendationResultDto toDto(ScoredCandidate candidate, java.util.Set<String> preferred,
-            RecommendationRequest request, List<String> globalLimitations, boolean imageAllowed) {
+    private RecommendationResultDto toDto(
+            ScoredCandidate candidate,
+            java.util.Set<String> preferred,
+            RecommendationRequest request,
+            List<String> globalLimitations,
+            boolean imageAllowed) {
         Place place = candidate.place();
         List<String> reasons = new ArrayList<>();
         if (!preferred.isEmpty() && preferred.contains(candidateFilter.normalizeCategory(place.getCategory()))) {
             reasons.add("선호 카테고리와 일치합니다.");
         }
-        if (candidate.distanceMeters() <= 5_000) reasons.add("출발지에서 직선거리가 비교적 가깝습니다.");
-        if (candidate.breakdown().dataQuality() >= 80) reasons.add("주소와 상세 정보가 비교적 충실합니다.");
-        if (reasons.isEmpty()) reasons.add("현재 조건과 저장된 데이터 품질을 종합해 선정했습니다.");
+        if (candidate.distanceMeters() <= 5_000)
+            reasons.add("출발지에서 직선거리가 비교적 가깝습니다.");
+        if (candidate.breakdown().dataQuality() >= 80)
+            reasons.add("주소와 상세 정보가 비교적 충실합니다.");
+        if (reasons.isEmpty())
+            reasons.add("현재 조건과 저장된 데이터 품질을 종합해 선정했습니다.");
 
         LinkedHashSet<String> limitations = new LinkedHashSet<>(globalLimitations);
         return new RecommendationResultDto(place.getId(), place.getName(), place.getCategory(),
                 place.getAddress(), place.getLatitude(), place.getLongitude(), candidate.score(),
                 candidate.breakdown(), List.copyOf(reasons), round(candidate.distanceMeters()),
-                RecommendationTransitStatus.NOT_EVALUATED, List.copyOf(limitations), imageAllowed ? place.getImageUrl() : null);
+                RecommendationTransitStatus.NOT_EVALUATED, List.copyOf(limitations),
+                imageAllowed ? place.getImageUrl() : null);
     }
 
     private List<String> globalLimitations(RecommendationRequest request) {
         List<String> result = new ArrayList<>();
         result.add("distanceMeters는 실제 도보 경로가 아닌 직선거리입니다.");
-        if (request.availableMinutes() != null) result.add("방문 소요시간 데이터가 없어 여행 가능 시간은 평가하지 않았습니다.");
-        if (request.budget() != null) result.add("가격 데이터가 없어 예산은 평가하지 않았습니다.");
+        if (request.availableMinutes() != null)
+            result.add("방문 소요시간 데이터가 없어 여행 가능 시간은 평가하지 않았습니다.");
+        if (request.budget() != null)
+            result.add("가격 데이터가 없어 예산은 평가하지 않았습니다.");
         return List.copyOf(result);
     }
 
     private double distance(Origin origin, Place place) {
-        return DistanceCalculator.calculateKm(origin.latitude(), origin.longitude(),
-                place.getLatitude(), place.getLongitude()) * 1_000;
+        return DistanceCalculator
+                .calculateKm(origin.latitude(), origin.longitude(),
+                        place.getLatitude(), place.getLongitude())
+                * 1_000;
     }
 
     private Comparator<ScoredCandidate> scoreOrder() {
-        return Comparator.comparingDouble(ScoredCandidate::score).reversed()
+        return Comparator
+                .comparingDouble(ScoredCandidate::score)
+                .reversed()
                 .thenComparingDouble(ScoredCandidate::distanceMeters)
                 .thenComparing(x -> x.place().getId());
     }
 
-    private double round(double value) { return Math.round(value * 10.0) / 10.0; }
-    private record Origin(double latitude, double longitude) { }
+    private double round(double value) {
+        return Math.round(value * 10.0) / 10.0;
+    }
+
+    private record Origin(double latitude, double longitude) {
+    }
 }

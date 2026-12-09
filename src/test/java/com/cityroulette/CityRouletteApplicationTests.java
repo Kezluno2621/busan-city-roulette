@@ -31,7 +31,8 @@ class CityRouletteApplicationTests {
 
     @Test
     void homeRendersIndexTemplate() throws Exception {
-        mockMvc.perform(get("/"))
+        mockMvc
+                .perform(get("/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("home/index"))
                 .andExpect(model().attribute("title", "City Roulette"))

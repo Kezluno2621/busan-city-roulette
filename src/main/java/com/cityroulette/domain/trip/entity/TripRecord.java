@@ -86,18 +86,53 @@ public class TripRecord {
         this.createdAt = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
-    public Member getMember() { return member; }
-    public String getTitle() { return title; }
-    public String getPlaceName() { return placeName; }
-    public String getPlaceAddress() { return placeAddress; }
-    public String getMemo() { return memo; }
-    public LocalDate getVisitDate() { return visitDate; }
-    public String getOriginalFileName() { return originalFileName; }
-    public String getStoredFileName() { return storedFileName; }
-    public String getFileContentType() { return fileContentType; }
-    public Long getFileSize() { return fileSize; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Long getId() {
+        return id;
+    }
+
+    public Member getMember() {
+        return member;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getPlaceName() {
+        return placeName;
+    }
+
+    public String getPlaceAddress() {
+        return placeAddress;
+    }
+
+    public String getMemo() {
+        return memo;
+    }
+
+    public LocalDate getVisitDate() {
+        return visitDate;
+    }
+
+    public String getOriginalFileName() {
+        return originalFileName;
+    }
+
+    public String getStoredFileName() {
+        return storedFileName;
+    }
+
+    public String getFileContentType() {
+        return fileContentType;
+    }
+
+    public Long getFileSize() {
+        return fileSize;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
 
     public boolean hasAttachment() {
         return storedFileName != null && !storedFileName.isBlank();

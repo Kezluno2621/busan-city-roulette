@@ -12,7 +12,7 @@ import java.util.List;
 
 // 사용자에게 입력받은 여행 조건을 전달하는 DTO
 public record CourseGenerationRequest(
-		// 출발지 정보
+        // 출발지 정보
         Long originPlaceId,
         @DecimalMin("-90.0") @DecimalMax("90.0") Double originLatitude,
         @DecimalMin("-180.0") @DecimalMax("180.0") Double originLongitude,

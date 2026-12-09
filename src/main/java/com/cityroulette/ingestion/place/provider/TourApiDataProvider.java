@@ -11,11 +11,21 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class TourApiDataProvider implements PlaceDataProvider {
-    private final TourismService client; private final TourApiPlaceMapper mapper;
-    public TourApiDataProvider(TourismService client, TourApiPlaceMapper mapper) { this.client = client; this.mapper = mapper; }
-    public String provider() { return "TOUR_API"; }
+    private final TourismService client;
+    private final TourApiPlaceMapper mapper;
+
+    public TourApiDataProvider(TourismService client, TourApiPlaceMapper mapper) {
+        this.client = client;
+        this.mapper = mapper;
+    }
+
+    public String provider() {
+        return "TOUR_API";
+    }
+
     public NormalizedProviderPage fetch(int pageNo, int pageSize) {
-        if (pageNo == 1) client.verifyBusanLegalDongCode();
+        if (pageNo == 1)
+            client.verifyBusanLegalDongCode();
         var page = client.getBusanPlacesPage(pageNo, pageSize);
         var busanItems = page.items().stream().filter(item -> "26".equals(item.lDongRegnCd())).toList();
         return ProviderMappingSupport.map(new ProviderPage<>(busanItems, pageNo, pageSize, page.totalCount()), mapper);

@@ -34,11 +34,13 @@ public class PlaceService {
             String keyword,
             int page,
             int size) {
-        PageRequest pageRequest = PageRequest.of(
-                page,
-                size,
-                Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id")));
-        Page<PlaceResponse> result = placeRepository.search(
+        PageRequest pageRequest = PageRequest
+                .of(
+                        page,
+                        size,
+                        Sort.by(Sort.Order.asc("name"), Sort.Order.asc("id")));
+        Page<PlaceResponse> result = placeRepository
+                .search(
                         normalize(category),
                         normalize(district),
                         normalize(keyword),
@@ -49,7 +51,8 @@ public class PlaceService {
 
     @Transactional(readOnly = true)
     public PlaceResponse getPlace(Long id) {
-        return placeRepository.findById(id)
+        return placeRepository
+                .findById(id)
                 .map(PlaceResponse::from)
                 .orElseThrow(() -> new PlaceNotFoundException(id));
     }

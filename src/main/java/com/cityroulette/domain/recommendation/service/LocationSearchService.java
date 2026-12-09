@@ -21,7 +21,9 @@ public class LocationSearchService {
     private final PlaceRepository places;
     private final boolean localOnly;
 
-    public LocationSearchService(KakaoLocalApiClient kakaoLocalApiClient, PlaceRepository places,
+    public LocationSearchService(
+            KakaoLocalApiClient kakaoLocalApiClient,
+            PlaceRepository places,
             @Value("${location.search.local-only:false}") boolean localOnly) {
         this.kakaoLocalApiClient = kakaoLocalApiClient;
         this.places = places;
@@ -32,7 +34,8 @@ public class LocationSearchService {
         if (localOnly || !kakaoLocalApiClient.isConfigured()) {
             return searchSavedPlaces(query.trim());
         }
-        return kakaoLocalApiClient.searchPlaces(query.trim(), SEARCH_RESULT_SIZE)
+        return kakaoLocalApiClient
+                .searchPlaces(query.trim(), SEARCH_RESULT_SIZE)
                 .documents()
                 .stream()
                 .map(this::toResult)
@@ -41,7 +44,8 @@ public class LocationSearchService {
     }
 
     private List<LocationSearchResultDto> searchSavedPlaces(String query) {
-        return places.search(null, null, query,
+        return places
+                .search(null, null, query,
                         PageRequest.of(0, SEARCH_RESULT_SIZE, Sort.by("name").ascending()))
                 .stream()
                 .filter(place -> place.getLatitude() != null && place.getLongitude() != null)

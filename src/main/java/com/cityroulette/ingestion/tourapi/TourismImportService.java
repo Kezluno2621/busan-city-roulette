@@ -14,8 +14,9 @@ public class TourismImportService {
     private final TourismService tourismService;
     private final TourismPageImporter pageImporter;
 
-    public TourismImportService(TourismService tourismService,
-                                TourismPageImporter pageImporter) {
+    public TourismImportService(
+            TourismService tourismService,
+            TourismPageImporter pageImporter) {
         this.tourismService = tourismService;
         this.pageImporter = pageImporter;
     }

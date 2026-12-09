@@ -20,18 +20,24 @@ public class CourseOrderingService {
     }
 
     /** 기준 거리 안에서 음식점과 같은 역할이 연속되는 횟수를 줄입니다. */
-    public List<OrderedCandidate> order(double originLatitude, double originLongitude,
+    public List<OrderedCandidate> order(
+            double originLatitude,
+            double originLongitude,
             List<RecommendationResultDto> selected) {
-        if (selected.size() < 2) return nearestNeighbor(originLatitude, originLongitude, selected);
+        if (selected.size() < 2)
+            return nearestNeighbor(originLatitude, originLongitude, selected);
         List<OrderedCandidate> baseline = nearestNeighbor(originLatitude, originLongitude, selected);
         double maximumDistance = totalDistance(baseline)
                 * settings.course().maxDiversityDistanceFactor()
                 + settings.course().maxDiversityDistanceAllowanceMeters();
         List<List<RecommendationResultDto>> permutations = new ArrayList<>();
         permute(new ArrayList<>(), new ArrayList<>(selected), permutations);
-        return permutations.stream().map(items -> ordered(originLatitude, originLongitude, items))
+        return permutations
+                .stream()
+                .map(items -> ordered(originLatitude, originLongitude, items))
                 .filter(items -> totalDistance(items) <= maximumDistance)
-                .min(Comparator.comparingInt(this::mealAdjacencies)
+                .min(Comparator
+                        .comparingInt(this::mealAdjacencies)
                         .thenComparingInt(this::sameRoleAdjacencies)
                         .thenComparingDouble(this::totalDistance)
                         .thenComparing(this::orderKey))
@@ -42,18 +48,23 @@ public class CourseOrderingService {
         return mealAdjacencies(order) > 0;
     }
 
-    private List<OrderedCandidate> nearestNeighbor(double latitude, double longitude,
+    private List<OrderedCandidate> nearestNeighbor(
+            double latitude,
+            double longitude,
             List<RecommendationResultDto> selected) {
         List<RecommendationResultDto> remaining = new ArrayList<>(selected);
         List<OrderedCandidate> ordered = new ArrayList<>();
         while (!remaining.isEmpty()) {
             final double currentLatitude = latitude;
             final double currentLongitude = longitude;
-            RecommendationResultDto next = remaining.stream().min(Comparator
-                    .comparingDouble((RecommendationResultDto item) -> distance(
-                            currentLatitude, currentLongitude, item.latitude(), item.longitude()))
-                    .thenComparing(RecommendationResultDto::score, Comparator.reverseOrder())
-                    .thenComparing(RecommendationResultDto::placeId)).orElseThrow();
+            RecommendationResultDto next = remaining
+                    .stream()
+                    .min(Comparator
+                            .comparingDouble((RecommendationResultDto item) -> distance(
+                                    currentLatitude, currentLongitude, item.latitude(), item.longitude()))
+                            .thenComparing(RecommendationResultDto::score, Comparator.reverseOrder())
+                            .thenComparing(RecommendationResultDto::placeId))
+                    .orElseThrow();
             double legDistance = distance(latitude, longitude, next.latitude(), next.longitude());
             ordered.add(new OrderedCandidate(next, legDistance));
             latitude = next.latitude();
@@ -63,7 +74,9 @@ public class CourseOrderingService {
         return ordered;
     }
 
-    private void permute(List<RecommendationResultDto> prefix, List<RecommendationResultDto> remaining,
+    private void permute(
+            List<RecommendationResultDto> prefix,
+            List<RecommendationResultDto> remaining,
             List<List<RecommendationResultDto>> result) {
         if (remaining.isEmpty()) {
             result.add(List.copyOf(prefix));
@@ -79,7 +92,9 @@ public class CourseOrderingService {
         }
     }
 
-    private List<OrderedCandidate> ordered(double latitude, double longitude,
+    private List<OrderedCandidate> ordered(
+            double latitude,
+            double longitude,
             List<RecommendationResultDto> items) {
         List<OrderedCandidate> result = new ArrayList<>();
         for (RecommendationResultDto item : items) {
@@ -95,7 +110,8 @@ public class CourseOrderingService {
         int count = 0;
         for (int i = 1; i < order.size(); i++) {
             if (categories.role(order.get(i - 1).item()) == CourseCandidateSelector.PlaceRole.MEAL
-                    && categories.role(order.get(i).item()) == CourseCandidateSelector.PlaceRole.MEAL) count++;
+                    && categories.role(order.get(i).item()) == CourseCandidateSelector.PlaceRole.MEAL)
+                count++;
         }
         return count;
     }
@@ -103,7 +119,8 @@ public class CourseOrderingService {
     private int sameRoleAdjacencies(List<OrderedCandidate> order) {
         int count = 0;
         for (int i = 1; i < order.size(); i++) {
-            if (categories.role(order.get(i - 1).item()) == categories.role(order.get(i).item())) count++;
+            if (categories.role(order.get(i - 1).item()) == categories.role(order.get(i).item()))
+                count++;
         }
         return count;
     }
@@ -113,14 +130,18 @@ public class CourseOrderingService {
     }
 
     private String orderKey(List<OrderedCandidate> order) {
-        return order.stream().map(item -> String.format("%020d", item.item().placeId()))
+        return order
+                .stream()
+                .map(item -> String.format("%020d", item.item().placeId()))
                 .reduce("", String::concat);
     }
 
     private double distance(double fromLatitude, double fromLongitude, Double toLatitude, Double toLongitude) {
-        if (toLatitude == null || toLongitude == null) return Double.MAX_VALUE;
+        if (toLatitude == null || toLongitude == null)
+            return Double.MAX_VALUE;
         return DistanceCalculator.calculateKm(fromLatitude, fromLongitude, toLatitude, toLongitude) * 1_000;
     }
 
-    public record OrderedCandidate(RecommendationResultDto item, double distanceMeters) { }
+    public record OrderedCandidate(RecommendationResultDto item, double distanceMeters) {
+    }
 }

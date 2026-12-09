@@ -43,26 +43,28 @@ class SecurityTests {
     private MemberService memberService;
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "/", "/recommend", "/login", "/signup", "/places", "/css/style.css",
-            "/css/shared/foundation.css", "/css/shared/layout.css", "/css/shared/overrides.css",
-            "/css/pages/place.css", "/css/pages/member-trip.css", "/css/pages/results.css",
-            "/css/pages/recommendation.css",
-            "/js/common/main.js", "/js/course/roulette.js", "/js/place/explorer.js", "/js/course/saved-map.js"
-    })
+    @ValueSource(
+            strings = {
+                    "/", "/recommend", "/login", "/signup", "/places", "/css/style.css",
+                    "/css/shared/foundation.css", "/css/shared/layout.css", "/css/shared/overrides.css",
+                    "/css/pages/place.css", "/css/pages/member-trip.css", "/css/pages/results.css",
+                    "/css/pages/recommendation.css",
+                    "/js/common/main.js", "/js/course/roulette.js", "/js/place/explorer.js", "/js/course/saved-map.js"
+            })
     void guestCanAccessPublicPagesAndResources(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().isOk());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/api/tourism/test", "/api/recommendations/test"})
+    @ValueSource(strings = { "/api/tourism/test", "/api/recommendations/test" })
     void unimplementedPublicEndpointsReturnNotFoundRatherThanAuthenticationError(String path) throws Exception {
         mockMvc.perform(get(path)).andExpect(status().isNotFound());
     }
 
     @Test
     void publicPlaceApiRejectsInvalidIdWithoutRequiringAuthentication() throws Exception {
-        mockMvc.perform(get("/api/places/not-a-number"))
+        mockMvc
+                .perform(get("/api/places/not-a-number"))
                 .andExpect(status().isBadRequest());
     }
 
@@ -73,9 +75,10 @@ class SecurityTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/my", "/my/history"})
+    @ValueSource(strings = { "/my", "/my/history" })
     void guestIsRedirectedToCustomLoginForMemberPages(String path) throws Exception {
-        mockMvc.perform(get(path))
+        mockMvc
+                .perform(get(path))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", endsWith("/login")));
     }
@@ -85,7 +88,8 @@ class SecurityTests {
         Member member = memberService.register(signup("loginuser", "login@example.com"));
         MockHttpSession session = login();
 
-        mockMvc.perform(get("/my").session(session))
+        mockMvc
+                .perform(get("/my").session(session))
                 .andExpect(status().isOk())
                 .andExpect(view().name("member/dashboard"))
                 .andExpect(content().string(containsString("loginuser")))
@@ -93,7 +97,8 @@ class SecurityTests {
                 .andExpect(content().string(containsString("login@example.com")))
                 .andExpect(content().string(not(containsString(member.getPassword()))))
                 .andExpect(content().string(not(containsString(PASSWORD))));
-        mockMvc.perform(get("/").session(session))
+        mockMvc
+                .perform(get("/").session(session))
                 .andExpect(content().string(containsString("테스트유저")))
                 .andExpect(content().string(containsString("/logout")));
     }
@@ -102,14 +107,17 @@ class SecurityTests {
     void failedLoginUsesGenericErrorAndDoesNotAuthenticate() throws Exception {
         memberService.register(signup("loginuser", "login@example.com"));
 
-        mockMvc.perform(formLogin().user("loginuser").password("incorrect-value"))
+        mockMvc
+                .perform(formLogin().user("loginuser").password("incorrect-value"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login?error"))
                 .andExpect(unauthenticated());
-        mockMvc.perform(formLogin().user("missinguser").password(PASSWORD))
+        mockMvc
+                .perform(formLogin().user("missinguser").password(PASSWORD))
                 .andExpect(redirectedUrl("/login?error"))
                 .andExpect(unauthenticated());
-        mockMvc.perform(get("/login?error"))
+        mockMvc
+                .perform(get("/login?error"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("아이디 또는 비밀번호가 올바르지 않습니다.")));
     }
@@ -117,12 +125,19 @@ class SecurityTests {
     @Test
     void successfulLoginReturnsToOriginallyRequestedMemberPage() throws Exception {
         memberService.register(signup("loginuser", "login@example.com"));
-        MockHttpSession session = (MockHttpSession) mockMvc.perform(get("/my"))
-                .andReturn().getRequest().getSession(false);
+        MockHttpSession session = (MockHttpSession) mockMvc
+                .perform(get("/my"))
+                .andReturn()
+                .getRequest()
+                .getSession(false);
         assertThat(session).isNotNull();
 
-        mockMvc.perform(post("/login").session(session).with(csrf())
-                        .param("username", "loginuser").param("password", PASSWORD))
+        mockMvc
+                .perform(post("/login")
+                        .session(session)
+                        .with(csrf())
+                        .param("username", "loginuser")
+                        .param("password", PASSWORD))
                 .andExpect(authenticated().withUsername("loginuser"))
                 .andExpect(header().string("Location", containsString("/my")));
     }
@@ -134,25 +149,30 @@ class SecurityTests {
 
         mockMvc.perform(post("/logout").session(session)).andExpect(status().isForbidden());
         mockMvc.perform(get("/my").session(session)).andExpect(status().isOk());
-        mockMvc.perform(post("/logout").session(session).with(csrf()))
+        mockMvc
+                .perform(post("/logout").session(session).with(csrf()))
                 .andExpect(redirectedUrl("/"))
                 .andExpect(unauthenticated());
         assertThat(session.isInvalid()).isTrue();
-        mockMvc.perform(get("/my"))
+        mockMvc
+                .perform(get("/my"))
                 .andExpect(header().string("Location", endsWith("/login")));
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/signup", "/login"})
+    @ValueSource(strings = { "/signup", "/login" })
     void stateChangingFormsRejectMissingCsrf(String path) throws Exception {
         mockMvc.perform(post(path)).andExpect(status().isForbidden());
     }
 
     private MockHttpSession login() throws Exception {
-        return (MockHttpSession) mockMvc.perform(formLogin().user("loginuser").password(PASSWORD))
+        return (MockHttpSession) mockMvc
+                .perform(formLogin().user("loginuser").password(PASSWORD))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"))
                 .andExpect(authenticated().withUsername("loginuser"))
-                .andReturn().getRequest().getSession(false);
+                .andReturn()
+                .getRequest()
+                .getSession(false);
     }
 }

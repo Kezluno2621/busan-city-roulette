@@ -12,8 +12,13 @@ public class RecommendationInputValidator {
         this.settings = settings;
     }
 
-    public ValidationError validate(Double latitude, Double longitude, Integer availableMinutes,
-            Integer stayMinutes, Integer candidateLimit, boolean uiRequest) {
+    public ValidationError validate(
+            Double latitude,
+            Double longitude,
+            Integer availableMinutes,
+            Integer stayMinutes,
+            Integer candidateLimit,
+            boolean uiRequest) {
         if (latitude == null || !Double.isFinite(latitude) || latitude < -90 || latitude > 90) {
             return ValidationError.LATITUDE;
         }

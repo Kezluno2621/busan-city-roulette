@@ -28,7 +28,7 @@ import java.time.LocalDateTime;
         name = "places",
         uniqueConstraints = @UniqueConstraint(
                 name = "uk_places_source_external_id",
-                columnNames = {"source", "external_id"}))
+                columnNames = { "source", "external_id" }))
 public class Place {
 
     public static final String SOURCE_MANUAL = "MANUAL";
@@ -100,14 +100,25 @@ public class Place {
         // JPA가 엔티티를 생성할 때 사용하는 기본 생성자입니다.
     }
 
-    public Place(String name, String category, String address,
-                 Double latitude, Double longitude, Boolean indoor) {
+    public Place(
+            String name,
+            String category,
+            String address,
+            Double latitude,
+            Double longitude,
+            Boolean indoor) {
         this(SOURCE_MANUAL, null, name, category, address, null,
                 latitude, longitude, null, indoor);
     }
 
-    public Place(String externalId, String name, String category, String address,
-                 Double latitude, Double longitude, Boolean indoor) {
+    public Place(
+            String externalId,
+            String name,
+            String category,
+            String address,
+            Double latitude,
+            Double longitude,
+            Boolean indoor) {
         this(SOURCE_KOR_SERVICE, externalId, name, category, address, null,
                 latitude, longitude, null, indoor);
     }
@@ -152,8 +163,15 @@ public class Place {
         this.description = description;
     }
 
-    public void updateFromApi(String name, String category, String address, String district,
-                              Double latitude, Double longitude, String description, String imageUrl) {
+    public void updateFromApi(
+            String name,
+            String category,
+            String address,
+            String district,
+            Double latitude,
+            Double longitude,
+            String description,
+            String imageUrl) {
         updateFromApi(name, category, address, district, latitude, longitude, description);
         this.imageUrl = imageUrl;
     }

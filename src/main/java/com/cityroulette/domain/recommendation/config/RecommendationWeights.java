@@ -9,4 +9,5 @@ public record RecommendationWeights(
         @DefaultValue("30") double category,
         @DefaultValue("30") double distance,
         @DefaultValue("15") double diversity,
-        @DefaultValue("15") double dataQuality) { }
+        @DefaultValue("15") double dataQuality) {
+}

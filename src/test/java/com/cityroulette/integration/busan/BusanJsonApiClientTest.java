@@ -46,7 +46,8 @@ class BusanJsonApiClientTest {
     void parsesBusanResponseWithItemsDirectlyUnderOperationWrapper() {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://busan.test");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(request -> { }).andRespond(withSuccess("""
+        server.expect(request -> {
+        }).andRespond(withSuccess("""
                 {"getAttractionKr":{"header":{"code":"00","message":"OK"},
                 "item":[{"UC_SEQ":"255","MAIN_TITLE":"흰여울문화마을","LAT":"35.0"}],
                 "numOfRows":1,"pageNo":1,"totalCount":107}}
@@ -63,7 +64,8 @@ class BusanJsonApiClientTest {
     void reportsBodyErrorWithoutExposingKey() {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://busan.test");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(request -> { }).andRespond(withSuccess("""
+        server.expect(request -> {
+        }).andRespond(withSuccess("""
                 {"response":{"header":{"resultCode":"20","resultMsg":"PERMISSION_DENIED"}}}
                 """, MediaType.APPLICATION_JSON));
         BusanJsonApiClient client = new TestClient(builder.build(), "secret-key");
@@ -78,7 +80,8 @@ class BusanJsonApiClientTest {
     void distinguishesHttpFailureFromAuthenticationAndParsing() {
         RestClient.Builder builder = RestClient.builder().baseUrl("https://busan.test");
         MockRestServiceServer server = MockRestServiceServer.bindTo(builder).build();
-        server.expect(request -> { }).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
+        server.expect(request -> {
+        }).andRespond(withStatus(HttpStatus.BAD_GATEWAY));
 
         ExternalApiProbeResult result = new TestClient(builder.build(), "secret-key").probe();
 

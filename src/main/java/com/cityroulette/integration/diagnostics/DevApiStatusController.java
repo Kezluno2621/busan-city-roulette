@@ -10,7 +10,7 @@ import java.util.List;
 /** 개발 환경에서 외부 API의 연결 상태를 확인합니다. */
 @RestController
 @RequestMapping("/dev")
-@Profile({"local", "dev"})
+@Profile({ "local", "dev" })
 public class DevApiStatusController {
     private final ExternalApiDiagnosticsService diagnosticsService;
 

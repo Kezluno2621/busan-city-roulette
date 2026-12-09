@@ -60,10 +60,12 @@ class TripRecordServiceTests {
     void savesMemberTripWithStoredFileMetadata() {
         TripRecordRequest request = request();
         MockMultipartFile image = new MockMultipartFile(
-                "image", "busan.jpg", "image/jpeg", new byte[]{1, 2});
+                "image", "busan.jpg", "image/jpeg", new byte[] { 1, 2 });
         request.setImage(image);
-        when(fileStorageService.store(image)).thenReturn(Optional.of(new StoredFileInfo(
-                "busan.jpg", "8c51da48-a45d-4fb2-a465-2a7a44946e5d.jpg", "image/jpeg", 2)));
+        when(fileStorageService.store(image))
+                .thenReturn(Optional
+                        .of(new StoredFileInfo(
+                                "busan.jpg", "8c51da48-a45d-4fb2-a465-2a7a44946e5d.jpg", "image/jpeg", 2)));
 
         TripRecord saved = service.create("tripuser", request);
 
@@ -102,7 +104,7 @@ class TripRecordServiceTests {
         TripRecord record = new TripRecord(member, "사진 여행", "부산역", null, null,
                 LocalDate.now(), "busan.jpg", "8c51da48-a45d-4fb2-a465-2a7a44946e5d.jpg",
                 "image/jpeg", 3L);
-        ByteArrayResource resource = new ByteArrayResource(new byte[]{1, 2, 3});
+        ByteArrayResource resource = new ByteArrayResource(new byte[] { 1, 2, 3 });
         when(tripRecordRepository.findByIdAndMember(10L, member)).thenReturn(Optional.of(record));
         when(fileStorageService.load(record.getStoredFileName())).thenReturn(resource);
 
@@ -136,7 +138,7 @@ class TripRecordServiceTests {
     void deletesStoredFileWhenDatabaseSaveFails() {
         TripRecordRequest request = request();
         MockMultipartFile image = new MockMultipartFile(
-                "image", "busan.png", "image/png", new byte[]{1});
+                "image", "busan.png", "image/png", new byte[] { 1 });
         request.setImage(image);
         StoredFileInfo fileInfo = new StoredFileInfo(
                 "busan.png", "8c51da48-a45d-4fb2-a465-2a7a44946e5d.png", "image/png", 1);

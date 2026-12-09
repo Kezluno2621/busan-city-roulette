@@ -8,5 +8,7 @@ public class RegistrationException extends IllegalArgumentException {
         this.field = field;
     }
 
-    public String getField() { return field; }
+    public String getField() {
+        return field;
+    }
 }

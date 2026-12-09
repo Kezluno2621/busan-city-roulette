@@ -23,8 +23,11 @@ public class TourismApiClient {
     private final String mobileOs;
     private final String mobileApp;
 
-    public TourismApiClient(RestClient restClient, String serviceKey,
-                            String mobileOs, String mobileApp) {
+    public TourismApiClient(
+            RestClient restClient,
+            String serviceKey,
+            String mobileOs,
+            String mobileApp) {
         this.restClient = restClient;
         this.serviceKey = serviceKey;
         this.mobileOs = mobileOs;
@@ -46,7 +49,8 @@ public class TourismApiClient {
     private TourismApiResponse getBusanPlaces(int pageNo, int numOfRows, String contentTypeId) {
         String decodedServiceKey = decodeServiceKey(serviceKey);
 
-        TourismApiResponse apiResponse = executeWithRetry(() -> restClient.get()
+        TourismApiResponse apiResponse = executeWithRetry(() -> restClient
+                .get()
                 .uri(uriBuilder -> uriBuilder
                         .path("/areaBasedList2")
                         .queryParam("serviceKey", "{serviceKey}")
@@ -68,8 +72,10 @@ public class TourismApiClient {
 
     public TourismRegionApiResponse getLegalDongRegions() {
         String decodedServiceKey = decodeServiceKey(serviceKey);
-        TourismRegionApiResponse apiResponse = executeWithRetry(() -> restClient.get()
-                .uri(uriBuilder -> uriBuilder.path("/ldongCode2")
+        TourismRegionApiResponse apiResponse = executeWithRetry(() -> restClient
+                .get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/ldongCode2")
                         .queryParam("serviceKey", "{serviceKey}")
                         .queryParam("numOfRows", 100)
                         .queryParam("pageNo", 1)
@@ -77,7 +83,8 @@ public class TourismApiClient {
                         .queryParam("MobileApp", mobileApp)
                         .queryParam("_type", "json")
                         .build(decodedServiceKey))
-                .retrieve().body(TourismRegionApiResponse.class), "관광 API 법정동 코드");
+                .retrieve()
+                .body(TourismRegionApiResponse.class), "관광 API 법정동 코드");
         validateRegionResponse(apiResponse);
         return apiResponse;
     }
@@ -135,7 +142,8 @@ public class TourismApiClient {
                 throw new TourismApiException(operation + " HTTP 오류: " + status);
             } catch (RestClientException exception) {
                 last = new TourismApiException(operation + " 요청에 실패했습니다.");
-                if (attempt == 3) throw last;
+                if (attempt == 3)
+                    throw last;
             }
         }
         throw last == null ? new TourismApiException(operation + " 요청에 실패했습니다.") : last;

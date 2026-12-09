@@ -29,8 +29,9 @@ public class MemberController {
     }
 
     @PostMapping("/signup")
-    public String signup(@Valid @ModelAttribute("signupRequest") MemberSignupRequest request,
-                         BindingResult bindingResult) {
+    public String signup(
+            @Valid @ModelAttribute("signupRequest") MemberSignupRequest request,
+            BindingResult bindingResult) {
         if (!bindingResult.hasErrors()) {
             try {
                 memberService.register(request);

@@ -39,8 +39,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @Transactional(readOnly = true)
 public class CourseGenerationService {
-    private static final List<String> DIVERSITY_CATEGORIES = List.of(
-            "ATTRACTION", "CAFE", "RESTAURANT", "CULTURE");
+    private static final List<String> DIVERSITY_CATEGORIES = List
+            .of(
+                    "ATTRACTION", "CAFE", "RESTAURANT", "CULTURE");
 
     private final PersonalizedRecommendationService recommendations;
     private final PlaceRepository places;
@@ -50,10 +51,13 @@ public class CourseGenerationService {
     private final CourseCandidateSelector candidateSelector;
     private final CourseOrderingService ordering;
 
-    public CourseGenerationService(PersonalizedRecommendationService recommendations,
+    public CourseGenerationService(
+            PersonalizedRecommendationService recommendations,
             PlaceRepository places,
-            GeneratedCourseRegistry generatedCourses, RecommendationWeights weights,
-            RecommendationSettings settings, CourseCandidateSelector candidateSelector,
+            GeneratedCourseRegistry generatedCourses,
+            RecommendationWeights weights,
+            RecommendationSettings settings,
+            CourseCandidateSelector candidateSelector,
             CourseOrderingService ordering) {
         this.recommendations = recommendations;
         this.places = places;
@@ -70,7 +74,8 @@ public class CourseGenerationService {
         CategorySelectionMode categoryMode = CategorySelectionMode.defaultIfNull(request.categoryMode());
         Origin origin = resolveOrigin(request, generationMode);
         int requestedCount = request.placeCount() == null
-                ? settings.course().defaultPlaceCount() : request.placeCount();
+                ? settings.course().defaultPlaceCount()
+                : request.placeCount();
         int randomness = request.randomness() == null
                 ? (generationMode == CourseGenerationMode.INSTANT
                         ? settings.course().instantRandomness()
@@ -99,8 +104,10 @@ public class CourseGenerationService {
         candidates = ensureCategoryCoverage(candidates, request, recommendationLatitude,
                 recommendationLongitude, categoryMode);
         candidates = applyRecentExclusions(candidates, request, requestedCount);
-        List<RecommendationResultDto> selected = candidateSelector.select(
-                candidates, requestedCount, randomness, request.randomSeed(), categoryMode, request.categories());
+        List<RecommendationResultDto> selected = candidateSelector
+                .select(
+                        candidates, requestedCount, randomness, request.randomSeed(), categoryMode,
+                        request.categories());
         List<OrderedCandidate> ordered = ordering.order(origin.latitude(), origin.longitude(), selected);
         List<CoursePlaceDto> coursePlaces = buildCoursePlaces(origin, ordered);
         boolean insufficient = coursePlaces.size() < requestedCount;
@@ -108,8 +115,9 @@ public class CourseGenerationService {
         if (categoryMode == CategorySelectionMode.PREFERRED) {
             List<String> missingTypes = candidateSelector.missingDiversityTypes(candidates);
             if (!missingTypes.isEmpty()) {
-                limitations.add("현재 조건에서 " + String.join("·", missingTypes)
-                        + " 후보가 없어 확인 가능한 장소 유형으로 구성했습니다.");
+                limitations
+                        .add("현재 조건에서 " + String.join("·", missingTypes)
+                                + " 후보가 없어 확인 가능한 장소 유형으로 구성했습니다.");
             }
         }
         limitations.add("장소 순서는 직선거리 기반 휴리스틱이며 최적 경로나 실제 이동 경로가 아닙니다.");
@@ -119,7 +127,8 @@ public class CourseGenerationService {
             limitations.add("장소 역할 다양성을 고려해 음식점 연속 방문을 줄였습니다.");
         }
         limitations.add("방문 소요시간과 비용 데이터가 없어 두 상태는 UNKNOWN입니다.");
-        if (insufficient) limitations.add("필수 검증을 통과한 후보가 요청 장소 수보다 적습니다.");
+        if (insufficient)
+            limitations.add("필수 검증을 통과한 후보가 요청 장소 수보다 적습니다.");
 
         String successMessage = generationMode == CourseGenerationMode.INSTANT
                 ? "추천 점수와 카테고리 다양성을 반영해 즉흥 코스를 만들었습니다."
@@ -128,7 +137,8 @@ public class CourseGenerationService {
                 ? "요청한 장소 수보다 후보가 적어 가능한 장소만으로 코스를 만들었습니다."
                 : successMessage;
         String titlePrefix = generationMode == CourseGenerationMode.INSTANT ? "부산 즉흥 룰렛" : "부산 맞춤 여행 코스";
-        CourseGenerationResponse response = new CourseGenerationResponse(titlePrefix + " · " + coursePlaces.size() + "곳",
+        CourseGenerationResponse response = new CourseGenerationResponse(
+                titlePrefix + " · " + coursePlaces.size() + "곳",
                 origin.dto(), Instant.now(), requestedCount, coursePlaces.size(), coursePlaces,
                 insufficient, message, List.copyOf(limitations), null);
         String saveToken = coursePlaces.isEmpty() ? null : generatedCourses.issue(request, response);
@@ -160,7 +170,8 @@ public class CourseGenerationService {
             throw new IllegalArgumentException("출발 장소 ID 또는 출발 좌표가 필요합니다.");
         }
         if (hasId) {
-            Place place = places.findById(request.originPlaceId())
+            Place place = places
+                    .findById(request.originPlaceId())
                     .orElseThrow(() -> new PlaceNotFoundException(request.originPlaceId()));
             if (place.getLatitude() == null || place.getLongitude() == null) {
                 throw new PlaceCoordinatesMissingException(place.getId());
@@ -185,21 +196,25 @@ public class CourseGenerationService {
                 true);
     }
 
-    private List<RecommendationResultDto> applyRecentExclusions(List<RecommendationResultDto> candidates,
-            CourseGenerationRequest request, int requestedCount) {
+    private List<RecommendationResultDto> applyRecentExclusions(
+            List<RecommendationResultDto> candidates,
+            CourseGenerationRequest request,
+            int requestedCount) {
         if (request.randomSeed() != null || request.excludedPlaceIds() == null
                 || request.excludedPlaceIds().isEmpty()) {
             return candidates;
         }
         Set<Long> recent = new LinkedHashSet<>(request.excludedPlaceIds());
-        List<RecommendationResultDto> fresh = candidates.stream()
+        List<RecommendationResultDto> fresh = candidates
+                .stream()
                 .filter(candidate -> !recent.contains(candidate.placeId()))
                 .toList();
         // 새 후보가 충분할 때만 최근 결과를 제외한다. 후보 부족 때문에 결과 수가 줄어들지는 않게 한다.
         return fresh.size() >= requestedCount ? fresh : candidates;
     }
 
-    private List<RecommendationResultDto> mergeCandidates(List<RecommendationResultDto> preferred,
+    private List<RecommendationResultDto> mergeCandidates(
+            List<RecommendationResultDto> preferred,
             List<RecommendationResultDto> neutral) {
         LinkedHashMap<Long, RecommendationResultDto> merged = new LinkedHashMap<>();
         preferred.forEach(candidate -> merged.putIfAbsent(candidate.placeId(), candidate));
@@ -207,10 +222,14 @@ public class CourseGenerationService {
         return new ArrayList<>(merged.values());
     }
 
-    private List<RecommendationResultDto> ensureCategoryCoverage(List<RecommendationResultDto> candidates,
-            CourseGenerationRequest request, Double originLatitude, Double originLongitude,
+    private List<RecommendationResultDto> ensureCategoryCoverage(
+            List<RecommendationResultDto> candidates,
+            CourseGenerationRequest request,
+            Double originLatitude,
+            Double originLongitude,
             CategorySelectionMode categoryMode) {
-        if (categoryMode == CategorySelectionMode.ONLY) return candidates;
+        if (categoryMode == CategorySelectionMode.ONLY)
+            return candidates;
         List<String> targets = categoryMode == CategorySelectionMode.REQUIRED
                 ? (request.categories() == null ? List.of() : request.categories())
                 : DIVERSITY_CATEGORIES;
@@ -225,17 +244,24 @@ public class CourseGenerationService {
                     request.originPlaceId(), originLatitude, originLongitude,
                     List.of(target), request.district(), request.availableMinutes(), request.budget(),
                     0, 10, request.randomSeed(), CategorySelectionMode.ONLY);
-            List<RecommendationResultDto> supplemental = recommendations.recommend(categoryRequest).recommendations()
-                    .stream().map(candidate -> normalizeSupplemental(candidate, request.categories())).toList();
+            List<RecommendationResultDto> supplemental = recommendations
+                    .recommend(categoryRequest)
+                    .recommendations()
+                    .stream()
+                    .map(candidate -> normalizeSupplemental(candidate, request.categories()))
+                    .toList();
             covered = mergeCandidates(covered, supplemental);
         }
         return covered;
     }
 
-    private RecommendationResultDto normalizeSupplemental(RecommendationResultDto candidate,
+    private RecommendationResultDto normalizeSupplemental(
+            RecommendationResultDto candidate,
             List<String> actualPreferences) {
         if (actualPreferences == null || actualPreferences.isEmpty()
-                || actualPreferences.stream().map(candidateSelector::role)
+                || actualPreferences
+                        .stream()
+                        .map(candidateSelector::role)
                         .anyMatch(candidateSelector.role(candidate)::equals)) {
             return candidate;
         }
@@ -249,7 +275,9 @@ public class CourseGenerationService {
         RecommendationScoreBreakdown breakdown = new RecommendationScoreBreakdown(
                 0, source.distance(), source.diversity(), source.dataQuality(),
                 0, false);
-        List<String> reasons = candidate.recommendationReasons().stream()
+        List<String> reasons = candidate
+                .recommendationReasons()
+                .stream()
                 .filter(reason -> !reason.contains("선호 카테고리"))
                 .toList();
         return new RecommendationResultDto(candidate.placeId(), candidate.placeName(), candidate.category(),
@@ -268,16 +296,20 @@ public class CourseGenerationService {
             double distanceFromPrevious = index == 0 && !origin.selectedByUser()
                     ? 0
                     : orderedCandidate.distanceMeters();
-            result.add(new CoursePlaceDto(item.placeId(), item.placeName(), item.category(), item.address(),
-                    item.latitude(), item.longitude(), index + 1, item.score(), item.recommendationReasons(),
-                    round(distanceFromPrevious), RecommendationTransitStatus.NOT_EVALUATED,
-                    CourseEstimateStatus.UNKNOWN,
-                    CourseEstimateStatus.UNKNOWN, List.copyOf(limitations), item.imageUrl()));
+            result
+                    .add(new CoursePlaceDto(item.placeId(), item.placeName(), item.category(), item.address(),
+                            item.latitude(), item.longitude(), index + 1, item.score(), item.recommendationReasons(),
+                            round(distanceFromPrevious), RecommendationTransitStatus.NOT_EVALUATED,
+                            CourseEstimateStatus.UNKNOWN,
+                            CourseEstimateStatus.UNKNOWN, List.copyOf(limitations), item.imageUrl()));
         }
         return result;
     }
 
-    private double round(double value) { return Math.round(value * 10.0) / 10.0; }
+    private double round(double value) {
+        return Math.round(value * 10.0) / 10.0;
+    }
+
     private record Origin(
             Long placeId,
             String name,

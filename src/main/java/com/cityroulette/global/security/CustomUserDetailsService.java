@@ -20,9 +20,11 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     @Transactional(readOnly = true)
     public UserDetails loadUserByUsername(String username) {
-        var member = memberRepository.findByUsername(username)
+        var member = memberRepository
+                .findByUsername(username)
                 .orElseThrow(() -> new UsernameNotFoundException("회원 정보를 찾을 수 없습니다."));
-        return User.withUsername(member.getUsername())
+        return User
+                .withUsername(member.getUsername())
                 .password(member.getPassword())
                 .roles(member.getRole().name())
                 .build();

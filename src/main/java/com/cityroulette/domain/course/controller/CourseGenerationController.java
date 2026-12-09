@@ -21,10 +21,11 @@ public class CourseGenerationController {
     public CourseGenerationController(CourseGenerationService courses) {
         this.courses = courses;
     }
+
     // JSON -> Java
     @PostMapping("/generate")
     public CourseGenerationResponse generate(
-    		@Valid @RequestBody CourseGenerationRequest request) {
+            @Valid @RequestBody CourseGenerationRequest request) {
         return courses.generate(request);
     }
 }

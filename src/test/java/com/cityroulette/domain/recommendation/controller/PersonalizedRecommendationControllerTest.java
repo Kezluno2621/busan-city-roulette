@@ -21,14 +21,21 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 class PersonalizedRecommendationControllerTest {
-    @Autowired MockMvc mvc;
-    @MockitoBean PersonalizedRecommendationService recommendations;
+    @Autowired
+    MockMvc mvc;
+    @MockitoBean
+    PersonalizedRecommendationService recommendations;
 
-    @Test void exposesPublicPostApiWithDtoResponse() throws Exception {
-        when(recommendations.recommend(any())).thenReturn(new PersonalizedRecommendationResponse(
-                List.of(), 0, true, "후보 없음", List.of("부분 데이터")));
+    @Test
+    void exposesPublicPostApiWithDtoResponse() throws Exception {
+        when(recommendations.recommend(any()))
+                .thenReturn(new PersonalizedRecommendationResponse(
+                        List.of(), 0, true, "후보 없음", List.of("부분 데이터")));
 
-        mvc.perform(post("/api/recommendations").with(csrf()).contentType("application/json")
+        mvc
+                .perform(post("/api/recommendations")
+                        .with(csrf())
+                        .contentType("application/json")
                         .content("""
                                 {"originLatitude":35.1,"originLongitude":129.1,"randomness":50,"limit":10}
                                 """))
@@ -37,8 +44,12 @@ class PersonalizedRecommendationControllerTest {
                 .andExpect(jsonPath("$.insufficientCandidates").value(true));
     }
 
-    @Test void rejectsInvalidRangesBeforeServiceCall() throws Exception {
-        mvc.perform(post("/api/recommendations").with(csrf()).contentType("application/json")
+    @Test
+    void rejectsInvalidRangesBeforeServiceCall() throws Exception {
+        mvc
+                .perform(post("/api/recommendations")
+                        .with(csrf())
+                        .contentType("application/json")
                         .content("""
                                 {"originLatitude":91,"originLongitude":129.1,"randomness":101,"limit":21}
                                 """))

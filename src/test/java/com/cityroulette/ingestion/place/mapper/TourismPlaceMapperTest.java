@@ -14,8 +14,9 @@ class TourismPlaceMapperTest {
 
     @Test
     void mapsTourismPlaceToPlace() {
-        Place place = mapper.toPlace(dto("12", "부산광역시 영도구 동삼동", "632-3",
-                "129.0643000000", "35.0692000000"));
+        Place place = mapper
+                .toPlace(dto("12", "부산광역시 영도구 동삼동", "632-3",
+                        "129.0643000000", "35.0692000000"));
 
         assertThat(place.getExternalId()).isEqualTo("3017435");
         assertThat(place.getName()).isEqualTo("중리노을전망대");
@@ -28,8 +29,9 @@ class TourismPlaceMapperTest {
 
     @Test
     void omitsBlankAddressPartAndInvalidCoordinates() {
-        Place place = mapper.toPlace(dto("unknown", " 부산광역시 사하구 ", " ",
-                "not-a-number", ""));
+        Place place = mapper
+                .toPlace(dto("unknown", " 부산광역시 사하구 ", " ",
+                        "not-a-number", ""));
 
         assertThat(place.getAddress()).isEqualTo("부산광역시 사하구");
         assertThat(place.getLongitude()).isNull();
@@ -82,13 +84,16 @@ class TourismPlaceMapperTest {
         assertThat(place.getCategory()).isEqualTo(expectedCategory);
     }
 
-    private TourismPlaceDto dto(String contentTypeId, String addr1, String addr2,
-                                String mapx, String mapy) {
+    private TourismPlaceDto dto(
+            String contentTypeId,
+            String addr1,
+            String addr2,
+            String mapx,
+            String mapy) {
         return new TourismPlaceDto(
                 "3017435", contentTypeId, "중리노을전망대", addr1, addr2, mapx, mapy,
                 "image", "thumbnail", "Type3", "26", "200",
                 "VE", "VE01", "VE010100", "", "49113",
-                "20230915120000", "20260915120000"
-        );
+                "20230915120000", "20260915120000");
     }
 }

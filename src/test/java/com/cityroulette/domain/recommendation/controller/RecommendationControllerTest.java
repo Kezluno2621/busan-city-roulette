@@ -39,7 +39,8 @@ class RecommendationControllerTest {
         when(recommendationService.recommend(LATITUDE, LONGITUDE, 180, 60, 3))
                 .thenReturn(RecommendationResponse.success(recommendation()));
 
-        mockMvc.perform(get("/api/recommendations/random")
+        mockMvc
+                .perform(get("/api/recommendations/random")
                         .param("lat", String.valueOf(LATITUDE))
                         .param("lon", String.valueOf(LONGITUDE))
                         .param("availableMinutes", "180"))
@@ -59,7 +60,8 @@ class RecommendationControllerTest {
         when(recommendationService.recommend(LATITUDE, LONGITUDE, 100, 60, 1))
                 .thenReturn(RecommendationResponse.notFound());
 
-        mockMvc.perform(get("/api/recommendations/random")
+        mockMvc
+                .perform(get("/api/recommendations/random")
                         .param("lat", String.valueOf(LATITUDE))
                         .param("lon", String.valueOf(LONGITUDE))
                         .param("availableMinutes", "100")
@@ -67,8 +69,9 @@ class RecommendationControllerTest {
                         .param("limit", "1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.recommended").value(false))
-                .andExpect(jsonPath("$.message").value(
-                        "추천할 관광지를 찾지 못했습니다."))
+                .andExpect(jsonPath("$.message")
+                        .value(
+                                "추천할 관광지를 찾지 못했습니다."))
                 .andExpect(jsonPath("$.recommendation").doesNotExist());
     }
 
@@ -91,7 +94,8 @@ class RecommendationControllerTest {
             String availableMinutes,
             String stayMinutes,
             String limit) throws Exception {
-        mockMvc.perform(get("/api/recommendations/random")
+        mockMvc
+                .perform(get("/api/recommendations/random")
                         .param("lat", latitude)
                         .param("lon", longitude)
                         .param("availableMinutes", availableMinutes)

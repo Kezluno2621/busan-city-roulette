@@ -59,8 +59,8 @@ class TourismApiClientTest {
 
     @Test
     void rejectsApiErrorResponse() {
-        server.expect(request -> assertThat(request.getURI().getPath())
-                        .isEqualTo("/KorService2/areaBasedList2"))
+        server.expect(request ->
+                        assertThat(request.getURI().getPath()).isEqualTo("/KorService2/areaBasedList2"))
                 .andRespond(withSuccess("""
                         {"response":{"header":{"resultCode":"22","resultMsg":"LIMITED NUMBER OF SERVICE REQUESTS EXCEEDS ERROR"}}}
                         """, MediaType.APPLICATION_JSON));

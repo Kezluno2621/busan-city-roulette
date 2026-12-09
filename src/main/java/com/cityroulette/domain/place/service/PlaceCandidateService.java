@@ -24,7 +24,9 @@ public class PlaceCandidateService {
             double startLatitude,
             double startLongitude,
             int limit) {
-        return placeRepository.findByLatitudeIsNotNullAndLongitudeIsNotNull().stream()
+        return placeRepository
+                .findByLatitudeIsNotNullAndLongitudeIsNotNull()
+                .stream()
                 .filter(place -> place.getLatitude() != null && place.getLongitude() != null)
                 .map(place -> toNearbyPlace(place, startLatitude, startLongitude))
                 .sorted(Comparator.comparingDouble(NearbyPlaceDto::distanceKm))
@@ -36,11 +38,12 @@ public class PlaceCandidateService {
             Place place,
             double startLatitude,
             double startLongitude) {
-        double distanceKm = DistanceCalculator.calculateKm(
-                startLatitude,
-                startLongitude,
-                place.getLatitude(),
-                place.getLongitude());
+        double distanceKm = DistanceCalculator
+                .calculateKm(
+                        startLatitude,
+                        startLongitude,
+                        place.getLatitude(),
+                        place.getLongitude());
 
         return new NearbyPlaceDto(
                 place.getId(),

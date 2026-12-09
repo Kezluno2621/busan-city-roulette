@@ -56,7 +56,8 @@ class TourismControllerTest {
     void usesDefaultPagination() throws Exception {
         when(tourismService.getBusanTouristPlaces(1, 10)).thenReturn(List.of());
 
-        mockMvc.perform(get("/api/tourism/places"))
+        mockMvc
+                .perform(get("/api/tourism/places"))
                 .andExpect(status().isOk())
                 .andExpect(content().json("[]"));
 
@@ -71,7 +72,8 @@ class TourismControllerTest {
                 "VE", "VE01", "VE010100", "", "49113", "", "");
         when(tourismService.getBusanTouristPlaces(2, 20)).thenReturn(List.of(place));
 
-        mockMvc.perform(get("/api/tourism/places").param("page", "2").param("size", "20"))
+        mockMvc
+                .perform(get("/api/tourism/places").param("page", "2").param("size", "20"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].contentid").value("3017435"))
                 .andExpect(jsonPath("$[0].title").value("중리노을전망대"))
@@ -87,7 +89,8 @@ class TourismControllerTest {
             "1, 101"
     })
     void rejectsInvalidPagination(int page, int size) throws Exception {
-        mockMvc.perform(get("/api/tourism/places")
+        mockMvc
+                .perform(get("/api/tourism/places")
                         .param("page", String.valueOf(page))
                         .param("size", String.valueOf(size)))
                 .andExpect(status().isBadRequest());
@@ -100,8 +103,12 @@ class TourismControllerTest {
         when(tourismImportService.syncBusanTouristPlaces(2, 20))
                 .thenReturn(new TourismSyncResult(20, 15, 3, 2));
 
-        mockMvc.perform(post("/api/tourism/sync").param("page", "2").param("size", "20")
-                        .with(user("admin").roles("ADMIN")).with(csrf()))
+        mockMvc
+                .perform(post("/api/tourism/sync")
+                        .param("page", "2")
+                        .param("size", "20")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.requested").value(20))
                 .andExpect(jsonPath("$.inserted").value(15))
@@ -113,8 +120,11 @@ class TourismControllerTest {
 
     @Test
     void rejectsInvalidSyncPagination() throws Exception {
-        mockMvc.perform(post("/api/tourism/sync").param("page", "0")
-                        .with(user("admin").roles("ADMIN")).with(csrf()))
+        mockMvc
+                .perform(post("/api/tourism/sync")
+                        .param("page", "0")
+                        .with(user("admin").roles("ADMIN"))
+                        .with(csrf()))
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(tourismImportService);
@@ -122,12 +132,16 @@ class TourismControllerTest {
 
     @Test
     void synchronizationRequiresAdminAndCsrf() throws Exception {
-        mockMvc.perform(post("/api/tourism/sync").with(csrf()))
+        mockMvc
+                .perform(post("/api/tourism/sync").with(csrf()))
                 .andExpect(status().is3xxRedirection());
-        mockMvc.perform(post("/api/tourism/sync")
-                        .with(user("member").roles("USER")).with(csrf()))
+        mockMvc
+                .perform(post("/api/tourism/sync")
+                        .with(user("member").roles("USER"))
+                        .with(csrf()))
                 .andExpect(status().isForbidden());
-        mockMvc.perform(post("/api/tourism/sync")
+        mockMvc
+                .perform(post("/api/tourism/sync")
                         .with(user("admin").roles("ADMIN")))
                 .andExpect(status().isForbidden());
 

@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class PlaceDataQualityService {
     private final JdbcTemplate jdbc;
 
-    public PlaceDataQualityService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public PlaceDataQualityService(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
 
     public PlaceDataQualityReport measure() {
         Counts counts = jdbc.queryForObject("""
@@ -36,11 +38,15 @@ public class PlaceDataQualityService {
     }
 
     private Map<String, Long> distribution(String column) {
-        if (!("category".equals(column) || "district".equals(column))) throw new IllegalArgumentException("unsupported column");
+        if (!("category".equals(column) || "district".equals(column)))
+            throw new IllegalArgumentException("unsupported column");
         Map<String, Long> result = new LinkedHashMap<>();
-        jdbc.query("SELECT " + column + ", COUNT(*) FROM places GROUP BY " + column + " ORDER BY " + column,
-                (rs, row) -> Map.entry(rs.getString(1) == null || rs.getString(1).isBlank()
-                        ? "(미확인)" : rs.getString(1), rs.getLong(2)))
+        jdbc
+                .query("SELECT " + column + ", COUNT(*) FROM places GROUP BY " + column + " ORDER BY " + column,
+                        (rs, row) -> Map
+                                .entry(rs.getString(1) == null || rs.getString(1).isBlank()
+                                        ? "(미확인)"
+                                        : rs.getString(1), rs.getLong(2)))
                 .forEach(entry -> result.put(entry.getKey(), entry.getValue()));
         return Collections.unmodifiableMap(result);
     }
@@ -49,5 +55,6 @@ public class PlaceDataQualityService {
         return total == 0 ? 0.0 : Math.round(missing * 10_000.0 / total) / 100.0;
     }
 
-    private record Counts(long total, long coordinates, long addresses, long images) { }
+    private record Counts(long total, long coordinates, long addresses, long images) {
+    }
 }

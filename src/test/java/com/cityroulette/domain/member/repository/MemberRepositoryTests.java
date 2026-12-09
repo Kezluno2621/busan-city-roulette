@@ -28,8 +28,9 @@ class MemberRepositoryTests {
 
     @Test
     void savesAndFindsMemberAndChecksExistence() {
-        Member member = memberRepository.saveAndFlush(new Member(
-                "repositoryuser", ENCODED_PASSWORD, "repository@example.com", "테스트유저"));
+        Member member = memberRepository
+                .saveAndFlush(new Member(
+                        "repositoryuser", ENCODED_PASSWORD, "repository@example.com", "테스트유저"));
         entityManager.clear();
 
         Member found = memberRepository.findByUsername("repositoryuser").orElseThrow();
@@ -46,10 +47,11 @@ class MemberRepositoryTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"username", "email"})
+    @ValueSource(strings = { "username", "email" })
     void databaseRejectsDuplicateUsernameOrEmail(String field) {
-        memberRepository.saveAndFlush(new Member("firstuser", ENCODED_PASSWORD,
-                "first@example.com", "테스트유저"));
+        memberRepository
+                .saveAndFlush(new Member("firstuser", ENCODED_PASSWORD,
+                        "first@example.com", "테스트유저"));
         Member duplicate = new Member(field.equals("username") ? "firstuser" : "seconduser",
                 ENCODED_PASSWORD, field.equals("email") ? "first@example.com" : "second@example.com",
                 "다른유저");

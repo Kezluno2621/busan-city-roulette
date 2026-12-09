@@ -7,4 +7,5 @@ public record PersonalizedRecommendationResponse(
         int candidateCount,
         boolean insufficientCandidates,
         String message,
-        List<String> dataLimitations) { }
+        List<String> dataLimitations) {
+}

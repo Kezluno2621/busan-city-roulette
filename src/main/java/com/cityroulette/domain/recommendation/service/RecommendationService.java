@@ -25,14 +25,16 @@ public class RecommendationService {
             int availableMinutes,
             int stayMinutes,
             int candidateLimit) {
-        List<NearbyPlaceDto> candidates = placeCandidateService.findNearestPlaces(
-                latitude, longitude, candidateLimit);
+        List<NearbyPlaceDto> candidates = placeCandidateService
+                .findNearestPlaces(
+                        latitude, longitude, candidateLimit);
         if (candidates.isEmpty()) {
             return RecommendationResponse.notFound();
         }
 
-        NearbyPlaceDto selected = candidates.get(
-                ThreadLocalRandom.current().nextInt(candidates.size()));
+        NearbyPlaceDto selected = candidates
+                .get(
+                        ThreadLocalRandom.current().nextInt(candidates.size()));
         RecommendationDto recommendation = new RecommendationDto(
                 selected.id(),
                 selected.externalId(),

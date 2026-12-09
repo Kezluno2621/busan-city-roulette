@@ -21,11 +21,12 @@ public final class DistanceCalculator {
 
         double haversine = Math.pow(Math.sin(latitudeDistance / 2), 2)
                 + Math.cos(startLatitude) * Math.cos(endLatitude)
-                * Math.pow(Math.sin(longitudeDistance / 2), 2);
+                        * Math.pow(Math.sin(longitudeDistance / 2), 2);
         // 부동소수점 오차로 제곱근의 입력이 음수가 되는 것을 막습니다.
         double clampedHaversine = Math.max(0.0, Math.min(1.0, haversine));
-        double centralAngle = 2 * Math.atan2(
-                Math.sqrt(clampedHaversine), Math.sqrt(1 - clampedHaversine));
+        double centralAngle = 2 * Math
+                .atan2(
+                        Math.sqrt(clampedHaversine), Math.sqrt(1 - clampedHaversine));
 
         return EARTH_RADIUS_KM * centralAngle;
     }

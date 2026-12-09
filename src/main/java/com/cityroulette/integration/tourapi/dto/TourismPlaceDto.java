@@ -22,6 +22,5 @@ public record TourismPlaceDto(
         String tel,
         String zipcode,
         String createdtime,
-        String modifiedtime
-) {
+        String modifiedtime) {
 }

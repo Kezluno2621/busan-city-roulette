@@ -65,12 +65,13 @@ document.querySelectorAll("[data-recommend-form]").forEach((form) => {
                             2: "현재 위치 정보를 확인할 수 없습니다.",
                             3: "현재 위치 확인 시간이 초과되었습니다. 다시 시도해주세요."
                         };
-                        currentLocationStatus.textContent = messages[error.code]
+                        currentLocationStatus.textContent =
+                            messages[error.code]
                             || "현재 위치를 불러오지 못했습니다.";
                         currentLocationButton.disabled = false;
                         currentLocationButton.textContent = "현재 위치";
                     },
-                    {enableHighAccuracy: true, timeout: 10000, maximumAge: 60000}
+                    { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
                 );
             });
         }
@@ -94,7 +95,7 @@ document.querySelectorAll("[data-recommend-form]").forEach((form) => {
             const response = await fetch(form.action, {
                 method: "POST",
                 body: new FormData(form),
-                headers: {"Accept": "text/html"}
+                headers: { "Accept": "text/html" }
             });
             if (!response.ok) {
                 throw new Error(`Location search failed: ${response.status}`);
@@ -112,9 +113,10 @@ document.querySelectorAll("[data-recommend-form]").forEach((form) => {
             locationFeedback.innerHTML = nextFeedback.innerHTML;
             bindLocationOptions();
             const resultCount = locationFeedback.querySelectorAll("[data-location-name]").length;
-            currentLocationStatus.textContent = resultCount > 0
-                ? `검색 결과 ${resultCount}곳을 불러왔습니다. 원하는 출발지를 선택해주세요.`
-                : "검색 결과를 확인해주세요.";
+            currentLocationStatus.textContent =
+                resultCount > 0
+                    ? `검색 결과 ${resultCount}곳을 불러왔습니다. 원하는 출발지를 선택해주세요.`
+                    : "검색 결과를 확인해주세요.";
         } catch (error) {
             if (locationFeedback) {
                 locationFeedback.replaceChildren();

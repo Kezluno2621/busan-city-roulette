@@ -18,6 +18,10 @@ public record PlaceDataQualityReport(
         Map<String, Long> districtDistribution,
         List<ProviderQuality> providers) {
 
-    public record ProviderQuality(String provider, long sourceCount, long distinctPlaceCount,
-            long unknownImageLicenseCount) { }
+    public record ProviderQuality(
+            String provider,
+            long sourceCount,
+            long distinctPlaceCount,
+            long unknownImageLicenseCount) {
+    }
 }

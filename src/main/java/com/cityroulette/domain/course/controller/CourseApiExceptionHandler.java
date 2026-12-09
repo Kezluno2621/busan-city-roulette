@@ -16,46 +16,45 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class CourseApiExceptionHandler {
     @ExceptionHandler(PlaceNotFoundException.class)
     public ResponseEntity<Map<String, Object>> notFound(
-    		PlaceNotFoundException exception) {
-    	
+            PlaceNotFoundException exception) {
+
         return error(
-        		HttpStatus.NOT_FOUND,
-        		exception.getMessage());
+                HttpStatus.NOT_FOUND,
+                exception.getMessage());
     } // 장소가 존재하지 않을 떄 404 ERROR
 
     @ExceptionHandler(PlaceCoordinatesMissingException.class)
     public ResponseEntity<Map<String, Object>> missingCoordinates(
-    		PlaceCoordinatesMissingException exception) {
-    	
+            PlaceCoordinatesMissingException exception) {
+
         return error(
-        		HttpStatus.UNPROCESSABLE_ENTITY, 
-        		exception.getMessage()
-        		);
+                HttpStatus.UNPROCESSABLE_ENTITY,
+                exception.getMessage());
     } // 좌표 정보가 부족할 때 422 ERROR
 
     @ExceptionHandler({
-    	IllegalArgumentException.class, 
-    	MethodArgumentNotValidException.class
-    	})
+            IllegalArgumentException.class,
+            MethodArgumentNotValidException.class
+    })
     public ResponseEntity<Map<String, Object>> badRequest(
-    		Exception exception) {
-    	
+            Exception exception) {
+
         return error(
-        		HttpStatus.BAD_REQUEST, 
-        		"코스 생성 요청값을 확인해주세요."
-        		);
+                HttpStatus.BAD_REQUEST,
+                "코스 생성 요청값을 확인해주세요.");
     } // 입력값이 잘못 됐을 때 400 ERROR
 
     private ResponseEntity<Map<String, Object>> error(
-    		HttpStatus status, String message) {
-        
-    	Map<String, Object> body = new LinkedHashMap<>();
-    	
+            HttpStatus status,
+            String message) {
+
+        Map<String, Object> body = new LinkedHashMap<>();
+
         body.put("status", status.value());
         body.put("error", status.getReasonPhrase());
         body.put("message", message);
-        
+
         return ResponseEntity.status(status).body(body);
     } // 오류 발생 시 공통 오류 응답 생성기
-    
+
 }

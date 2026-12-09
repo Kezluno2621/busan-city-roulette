@@ -28,12 +28,21 @@
             <p>여행지 목록이나 상세 화면에서 마음에 드는 장소를 저장해보세요.</p>
         </section>
         <section class="place-card-grid" th:unless="${favorites.content.isEmpty()}">
-            <article class="place-card" th:each="favorite : ${favorites.content}" data-favorite-card><a class="place-card-image" th:href="@{/places/{id}(id=${favorite.placeId})}"><img th:src="${favorite.imageUrl != null and #strings.startsWith(favorite.imageUrl, 'http') ? favorite.imageUrl : '/images/place-placeholder.svg'}" th:alt="${favorite.placeName + ' 대표 이미지'}" data-image-fallback></a>
+            <article class="place-card" th:each="favorite : ${favorites.content}" data-favorite-card><a class="place-card-image" th:href="@{/places/{id}(id=${favorite.placeId})}"><img
+                        th:src="${favorite.imageUrl != null and #strings.startsWith(favorite.imageUrl, 'http') ? favorite.imageUrl : '/images/place-placeholder.svg'}"
+                        th:alt="${favorite.placeName + ' 대표 이미지'}"
+                        data-image-fallback></a>
                 <div class="place-card-body">
                     <div class="place-card-meta"><span class="category-chip" th:text="${favorite.category}">관광지</span><span th:text="${favorite.district ?: '구·군 정보 없음'}">구·군</span></div>
                     <h2><a th:href="@{/places/{id}(id=${favorite.placeId})}" th:text="${favorite.placeName}">장소명</a></h2>
                     <p th:text="${favorite.address ?: '주소 정보가 없습니다.'}">주소</p>
-                    <div class="place-card-actions"><a class="text-link" th:href="@{/places/{id}(id=${favorite.placeId})}">상세 보기 →</a><button type="button" class="favorite-button is-favorite" data-favorite-button data-remove-card="true" th:attr="data-place-id=${favorite.placeId}" aria-pressed="true">★ 저장됨</button></div>
+                    <div class="place-card-actions"><a class="text-link" th:href="@{/places/{id}(id=${favorite.placeId})}">상세 보기 →</a><button
+                            type="button"
+                            class="favorite-button is-favorite"
+                            data-favorite-button
+                            data-remove-card="true"
+                            th:attr="data-place-id=${favorite.placeId}"
+                            aria-pressed="true">★ 저장됨</button></div>
                     <p class="favorite-feedback" data-favorite-feedback role="status" aria-live="polite"></p>
                 </div>
             </article>

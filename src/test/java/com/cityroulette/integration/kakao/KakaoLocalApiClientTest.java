@@ -32,7 +32,8 @@ class KakaoLocalApiClientTest {
 
     @Test
     void searchesBusanPlacesWithAuthorizationHeader() {
-        server.expect(request -> assertThat(request.getURI().getPath())
+        server
+                .expect(request -> assertThat(request.getURI().getPath())
                         .isEqualTo("/v2/local/search/keyword.json"))
                 .andExpect(method(HttpMethod.GET))
                 .andExpect(header(HttpHeaders.AUTHORIZATION, "KakaoAK secret-key"))

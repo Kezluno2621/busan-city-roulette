@@ -62,10 +62,12 @@ class TripRecordControllerTests {
 
     @Test
     void guestIsRedirectedToLogin() throws Exception {
-        mockMvc.perform(get("/my/trips"))
+        mockMvc
+                .perform(get("/my/trips"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", containsString("/login")));
-        mockMvc.perform(get("/my/trips/10/attachment"))
+        mockMvc
+                .perform(get("/my/trips/10/attachment"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(header().string("Location", containsString("/login")));
     }
@@ -74,11 +76,14 @@ class TripRecordControllerTests {
     void memberCanOpenListAndNewForm() throws Exception {
         when(tripRecordService.findAll("tripuser")).thenReturn(List.of());
 
-        mockMvc.perform(get("/my/trips").with(user("tripuser")))
+        mockMvc
+                .perform(get("/my/trips").with(user("tripuser")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("trip/list"))
                 .andExpect(content().string(containsString("아직 저장한 여행이 없습니다.")));
-        mockMvc.perform(get("/my/trips/new").with(user("tripuser"))
+        mockMvc
+                .perform(get("/my/trips/new")
+                        .with(user("tripuser"))
                         .param("placeName", "감천문화마을")
                         .param("placeAddress", "부산광역시 사하구"))
                 .andExpect(status().isOk())
@@ -93,15 +98,18 @@ class TripRecordControllerTests {
         TripRecord saved = record(10L, false);
         when(tripRecordService.create(eq("tripuser"), any())).thenReturn(saved);
         MockMultipartFile image = new MockMultipartFile(
-                "image", "busan.jpg", "image/jpeg", new byte[]{1, 2, 3});
+                "image", "busan.jpg", "image/jpeg", new byte[] { 1, 2, 3 });
 
-        mockMvc.perform(multipart("/my/trips").file(image)
+        mockMvc
+                .perform(multipart("/my/trips")
+                        .file(image)
                         .param("title", "부산 여행")
                         .param("placeName", "감천문화마을")
                         .param("placeAddress", "부산광역시 사하구")
                         .param("memo", "즐거운 여행")
                         .param("visitDate", "2026-10-26")
-                        .with(user("tripuser")).with(csrf()))
+                        .with(user("tripuser"))
+                        .with(csrf()))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/my/trips/10"));
 
@@ -110,15 +118,18 @@ class TripRecordControllerTests {
 
     @Test
     void invalidPostRendersFormWithoutCallingService() throws Exception {
-        mockMvc.perform(multipart("/my/trips")
+        mockMvc
+                .perform(multipart("/my/trips")
                         .param("title", "")
                         .param("placeName", "")
                         .param("visitDate", "")
-                        .with(user("tripuser")).with(csrf()))
+                        .with(user("tripuser"))
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("trip/form"))
-                .andExpect(model().attributeHasFieldErrors(
-                        "tripRecordRequest", "title", "placeName", "visitDate"));
+                .andExpect(model()
+                        .attributeHasFieldErrors(
+                                "tripRecordRequest", "title", "placeName", "visitDate"));
 
         verify(tripRecordService, never()).create(any(), any());
     }
@@ -128,13 +139,16 @@ class TripRecordControllerTests {
         when(tripRecordService.create(eq("tripuser"), any()))
                 .thenThrow(new FileValidationException("JPG, PNG, WEBP 이미지 파일만 업로드할 수 있습니다."));
         MockMultipartFile image = new MockMultipartFile(
-                "image", "script.js", "application/javascript", new byte[]{1});
+                "image", "script.js", "application/javascript", new byte[] { 1 });
 
-        mockMvc.perform(multipart("/my/trips").file(image)
+        mockMvc
+                .perform(multipart("/my/trips")
+                        .file(image)
                         .param("title", "부산 여행")
                         .param("placeName", "부산역")
                         .param("visitDate", "2026-10-26")
-                        .with(user("tripuser")).with(csrf()))
+                        .with(user("tripuser"))
+                        .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(view().name("trip/form"))
                 .andExpect(model().attributeHasFieldErrors("tripRecordRequest", "image"))
@@ -143,16 +157,17 @@ class TripRecordControllerTests {
 
     @Test
     void memberCanDownloadOwnedAttachment() throws Exception {
-        ByteArrayResource resource = new ByteArrayResource(new byte[]{1, 2, 3});
+        ByteArrayResource resource = new ByteArrayResource(new byte[] { 1, 2, 3 });
         when(tripRecordService.loadAttachment("tripuser", 10L))
                 .thenReturn(new TripAttachment(resource, "부산 사진.jpg", "image/jpeg", 3));
 
-        mockMvc.perform(get("/my/trips/10/attachment").with(user("tripuser")))
+        mockMvc
+                .perform(get("/my/trips/10/attachment").with(user("tripuser")))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Type", "image/jpeg"))
                 .andExpect(header().string("Content-Disposition", containsString("attachment")))
                 .andExpect(header().string("Content-Length", "3"))
-                .andExpect(content().bytes(new byte[]{1, 2, 3}));
+                .andExpect(content().bytes(new byte[] { 1, 2, 3 }));
     }
 
     @Test
@@ -160,7 +175,8 @@ class TripRecordControllerTests {
         when(tripRecordService.findOne("tripuser", 99L))
                 .thenThrow(new TripRecordNotFoundException());
 
-        mockMvc.perform(get("/my/trips/99").with(user("tripuser")))
+        mockMvc
+                .perform(get("/my/trips/99").with(user("tripuser")))
                 .andExpect(status().isNotFound());
     }
 
@@ -169,7 +185,8 @@ class TripRecordControllerTests {
         when(tripRecordService.loadAttachment("tripuser", 99L))
                 .thenThrow(new TripRecordNotFoundException());
 
-        mockMvc.perform(get("/my/trips/99/attachment").with(user("tripuser")))
+        mockMvc
+                .perform(get("/my/trips/99/attachment").with(user("tripuser")))
                 .andExpect(status().isNotFound());
     }
 

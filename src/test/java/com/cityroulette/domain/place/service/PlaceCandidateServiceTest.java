@@ -28,19 +28,23 @@ class PlaceCandidateServiceTest {
         when(placeRepository.findByLatitudeIsNotNullAndLongitudeIsNotNull())
                 .thenReturn(List.of(far, near, middle));
 
-        List<NearbyPlaceDto> result = service.findNearestPlaces(
-                START_LATITUDE, START_LONGITUDE, 3);
+        List<NearbyPlaceDto> result = service
+                .findNearestPlaces(
+                        START_LATITUDE, START_LONGITUDE, 3);
 
-        assertThat(result).extracting(NearbyPlaceDto::name)
+        assertThat(result)
+                .extracting(NearbyPlaceDto::name)
                 .containsExactly("가까운 장소", "중간 장소", "먼 장소");
-        assertThat(result).extracting(NearbyPlaceDto::distanceKm)
+        assertThat(result)
+                .extracting(NearbyPlaceDto::distanceKm)
                 .isSorted();
         verify(placeRepository).findByLatitudeIsNotNullAndLongitudeIsNotNull();
     }
 
     @Test
     void returnsAtMostRequestedLimit() {
-        List<Place> places = java.util.stream.IntStream.rangeClosed(1, 7)
+        List<Place> places = java.util.stream.IntStream
+                .rangeClosed(1, 7)
                 .mapToObj(index -> place(
                         "장소 " + index,
                         START_LATITUDE + index * 0.001,
@@ -49,8 +53,9 @@ class PlaceCandidateServiceTest {
         when(placeRepository.findByLatitudeIsNotNullAndLongitudeIsNotNull())
                 .thenReturn(places);
 
-        List<NearbyPlaceDto> result = service.findNearestPlaces(
-                START_LATITUDE, START_LONGITUDE, 5);
+        List<NearbyPlaceDto> result = service
+                .findNearestPlaces(
+                        START_LATITUDE, START_LONGITUDE, 5);
 
         assertThat(result).hasSize(5);
     }
@@ -63,10 +68,12 @@ class PlaceCandidateServiceTest {
         when(placeRepository.findByLatitudeIsNotNullAndLongitudeIsNotNull())
                 .thenReturn(List.of(missingLatitude, valid, missingLongitude));
 
-        List<NearbyPlaceDto> result = service.findNearestPlaces(
-                START_LATITUDE, START_LONGITUDE, 5);
+        List<NearbyPlaceDto> result = service
+                .findNearestPlaces(
+                        START_LATITUDE, START_LONGITUDE, 5);
 
-        assertThat(result).extracting(NearbyPlaceDto::name)
+        assertThat(result)
+                .extracting(NearbyPlaceDto::name)
                 .containsExactly("좌표 있는 장소");
     }
 

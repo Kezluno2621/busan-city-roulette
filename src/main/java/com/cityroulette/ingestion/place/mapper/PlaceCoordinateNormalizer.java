@@ -9,7 +9,8 @@ public class PlaceCoordinateNormalizer {
 
     public Coordinates normalize(String latitude, String longitude) {
         Double lat = parse(latitude), lon = parse(longitude);
-        if (!isValidBusan(lat, lon)) return new Coordinates(null, null);
+        if (!isValidBusan(lat, lon))
+            return new Coordinates(null, null);
         return new Coordinates(lat, lon);
     }
 
@@ -21,10 +22,15 @@ public class PlaceCoordinateNormalizer {
     }
 
     private Double parse(String value) {
-        if (value == null || value.isBlank()) return null;
-        try { return Double.valueOf(value.trim()); }
-        catch (NumberFormatException exception) { return null; }
+        if (value == null || value.isBlank())
+            return null;
+        try {
+            return Double.valueOf(value.trim());
+        } catch (NumberFormatException exception) {
+            return null;
+        }
     }
 
-    public record Coordinates(Double latitude, Double longitude) { }
+    public record Coordinates(Double latitude, Double longitude) {
+    }
 }

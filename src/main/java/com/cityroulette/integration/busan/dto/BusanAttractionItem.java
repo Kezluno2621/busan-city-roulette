@@ -17,4 +17,5 @@ public record BusanAttractionItem(
         @JsonProperty("LNG") String longitude,
         @JsonProperty("ITEMCNTNTS") String description,
         @JsonProperty("MAIN_IMG_NORMAL") String imageUrl,
-        @JsonProperty("CNTCT_TEL") String telephone) { }
+        @JsonProperty("CNTCT_TEL") String telephone) {
+}

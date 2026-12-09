@@ -31,25 +31,30 @@ class LocationSearchServiceTest {
 
     @Test
     void mapsKakaoCoordinatesAndPrefersRoadAddress() {
-        when(client.searchPlaces("부산역", 10)).thenReturn(new KakaoPlaceSearchResponse(List.of(
-                new KakaoPlaceDocument(
-                        "101", "부산역", "교통,수송 > 기차역",
-                        "부산 동구 초량동", "부산 동구 중앙대로 206",
-                        "129.0414", "35.1151"))));
+        when(client.searchPlaces("부산역", 10))
+                .thenReturn(new KakaoPlaceSearchResponse(List
+                        .of(
+                                new KakaoPlaceDocument(
+                                        "101", "부산역", "교통,수송 > 기차역",
+                                        "부산 동구 초량동", "부산 동구 중앙대로 206",
+                                        "129.0414", "35.1151"))));
 
         List<LocationSearchResultDto> results = service.search(" 부산역 ");
 
-        assertThat(results).containsExactly(new LocationSearchResultDto(
-                "101", "부산역", "교통,수송 > 기차역", "부산 동구 중앙대로 206",
-                35.1151, 129.0414));
+        assertThat(results)
+                .containsExactly(new LocationSearchResultDto(
+                        "101", "부산역", "교통,수송 > 기차역", "부산 동구 중앙대로 206",
+                        35.1151, 129.0414));
         verify(client).searchPlaces("부산역", 10);
     }
 
     @Test
     void skipsDocumentsWithInvalidCoordinates() {
-        when(client.searchPlaces("잘못된 장소", 10)).thenReturn(new KakaoPlaceSearchResponse(List.of(
-                new KakaoPlaceDocument(
-                        "102", "잘못된 장소", "", "부산", "", "not-a-number", "35.1"))));
+        when(client.searchPlaces("잘못된 장소", 10))
+                .thenReturn(new KakaoPlaceSearchResponse(List
+                        .of(
+                                new KakaoPlaceDocument(
+                                        "102", "잘못된 장소", "", "부산", "", "not-a-number", "35.1"))));
 
         assertThat(service.search("잘못된 장소")).isEmpty();
     }
@@ -57,8 +62,9 @@ class LocationSearchServiceTest {
     @Test
     void demoLocalOnlyModeSearchesSavedPlacesWithoutCallingKakao() {
         Place place = new Place("부산역 주변 명소", "관광지", "부산광역시 동구", 35.1151, 129.0414, false);
-        when(places.search(org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(),
-                org.mockito.ArgumentMatchers.eq("부산역"), org.mockito.ArgumentMatchers.any(Pageable.class)))
+        when(places
+                .search(org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(),
+                        org.mockito.ArgumentMatchers.eq("부산역"), org.mockito.ArgumentMatchers.any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(place)));
         LocationSearchService local = new LocationSearchService(client, places, true);
 
@@ -74,11 +80,13 @@ class LocationSearchServiceTest {
     void fallsBackToSavedPlacesWhenKakaoKeyIsMissing() {
         when(client.isConfigured()).thenReturn(false);
         Place place = new Place("부산역 주변 명소", "관광지", "부산광역시 동구", 35.1151, 129.0414, false);
-        when(places.search(org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(),
-                org.mockito.ArgumentMatchers.eq("부산역"), org.mockito.ArgumentMatchers.any(Pageable.class)))
+        when(places
+                .search(org.mockito.ArgumentMatchers.isNull(), org.mockito.ArgumentMatchers.isNull(),
+                        org.mockito.ArgumentMatchers.eq("부산역"), org.mockito.ArgumentMatchers.any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(place)));
 
-        assertThat(service.search("부산역")).singleElement()
+        assertThat(service.search("부산역"))
+                .singleElement()
                 .extracting(LocationSearchResultDto::name)
                 .isEqualTo("부산역 주변 명소");
     }

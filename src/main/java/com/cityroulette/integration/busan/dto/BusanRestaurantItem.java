@@ -19,4 +19,5 @@ public record BusanRestaurantItem(
         @JsonProperty("ITEMCNTNTS") String description,
         @JsonProperty("MAIN_IMG_NORMAL") String imageUrl,
         @JsonProperty("CNTCT_TEL") String telephone,
-        @JsonProperty("RPRSNTV_MENU") String representativeMenu) { }
+        @JsonProperty("RPRSNTV_MENU") String representativeMenu) {
+}

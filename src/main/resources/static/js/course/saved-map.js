@@ -9,14 +9,17 @@ document.addEventListener("DOMContentLoaded", () => {
         element.textContent = message;
     };
     if (!window.L) {
-        showFallback("인터넷 연결이 없어 지도를 불러오지 못했습니다. 저장된 방문 순서와 장소 정보를 이용해주세요.");
+        showFallback(
+            "인터넷 연결이 없어 지도를 불러오지 못했습니다. 저장된 방문 순서와 장소 정보를 이용해주세요."
+        );
         return;
     }
 
     const originName = section.dataset.originName;
-    const origin = originName && originName !== "출발지 미지정"
-        ? readCoordinates(section.dataset.originLat, section.dataset.originLon)
-        : null;
+    const origin =
+        originName && originName !== "출발지 미지정"
+            ? readCoordinates(section.dataset.originLat, section.dataset.originLon)
+            : null;
     const places = Array.from(section.querySelectorAll("[data-course-place]"), item => ({
         point: readCoordinates(item.dataset.lat, item.dataset.lon),
         name: item.dataset.name,
@@ -37,7 +40,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }).addTo(map);
 
     if (origin) {
-        L.circleMarker(origin, {radius: 9, color: "#1565c0", fillOpacity: 1})
+        L.circleMarker(origin, { radius: 9, color: "#1565c0", fillOpacity: 1 })
             .addTo(map)
             .bindPopup(mapText(originName));
     }
@@ -48,14 +51,14 @@ document.addEventListener("DOMContentLoaded", () => {
             html: mapText(place.sequence),
             iconSize: [28, 28]
         });
-        L.marker(place.point, {icon}).addTo(map).bindPopup(mapText(place.name));
+        L.marker(place.point, { icon }).addTo(map).bindPopup(mapText(place.name));
     }
 
     // 점선은 방문 순서를 보여 주는 직선이며 실제 이동 경로가 아닙니다.
     if (points.length > 1) {
-        L.polyline(points, {color: "#ef5350", weight: 3, opacity: 0.7, dashArray: "8 8"}).addTo(map);
+        L.polyline(points, { color: "#ef5350", weight: 3, opacity: 0.7, dashArray: "8 8" }).addTo(map);
     }
-    map.fitBounds(points, {padding: [30, 30], maxZoom: 14});
+    map.fitBounds(points, { padding: [30, 30], maxZoom: 14 });
 });
 
 function readCoordinates(latitude, longitude) {

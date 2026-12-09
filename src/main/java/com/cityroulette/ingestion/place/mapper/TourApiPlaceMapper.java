@@ -15,14 +15,16 @@ import java.util.Map;
 @Component
 public class TourApiPlaceMapper implements ProviderPlaceMapper<TourismPlaceDto> {
     private static final String SOURCE_URL = "https://www.data.go.kr/data/15101578/openapi.do";
-    private static final Map<String, String> CATEGORIES = Map.of(
-            "12", "관광지", "14", "문화시설", "15", "행사/공연/축제", "25", "여행코스",
-            "28", "레포츠", "32", "숙박", "38", "쇼핑", "39", "음식점");
+    private static final Map<String, String> CATEGORIES = Map
+            .of(
+                    "12", "관광지", "14", "문화시설", "15", "행사/공연/축제", "25", "여행코스",
+                    "28", "레포츠", "32", "숙박", "38", "쇼핑", "39", "음식점");
     private final PlaceTextNormalizer text;
     private final PlaceCoordinateNormalizer coordinates;
 
     public TourApiPlaceMapper(PlaceTextNormalizer text, PlaceCoordinateNormalizer coordinates) {
-        this.text = text; this.coordinates = coordinates;
+        this.text = text;
+        this.coordinates = coordinates;
     }
 
     @Override
@@ -40,20 +42,30 @@ public class TourApiPlaceMapper implements ProviderPlaceMapper<TourismPlaceDto> 
     }
 
     private String sourceCategory(TourismPlaceDto item) {
-        return java.util.stream.Stream.of(item.contenttypeid(), item.lclsSystm1(), item.lclsSystm2(), item.lclsSystm3())
-                .map(text::trimToNull).filter(java.util.Objects::nonNull)
+        return java.util.stream.Stream
+                .of(item.contenttypeid(), item.lclsSystm1(), item.lclsSystm2(), item.lclsSystm3())
+                .map(text::trimToNull)
+                .filter(java.util.Objects::nonNull)
                 .collect(java.util.stream.Collectors.joining("/"));
     }
+
     private String districtFrom(String address) {
-        if (address == null) return null;
+        if (address == null)
+            return null;
         java.util.regex.Matcher matcher = java.util.regex.Pattern
-                .compile("부산(?:광역시)?\\s+([가-힣]+(?:구|군))").matcher(address);
+                .compile("부산(?:광역시)?\\s+([가-힣]+(?:구|군))")
+                .matcher(address);
         return matcher.find() ? matcher.group(1) : null;
     }
+
     private LocalDateTime parseTime(String value) {
         value = text.trimToNull(value);
-        if (value == null) return null;
-        try { return LocalDateTime.parse(value, DateTimeFormatter.ofPattern("yyyyMMddHHmmss")); }
-        catch (DateTimeParseException exception) { return null; }
+        if (value == null)
+            return null;
+        try {
+            return LocalDateTime.parse(value, DateTimeFormatter.ofPattern("yyyyMMddHHmmss"));
+        } catch (DateTimeParseException exception) {
+            return null;
+        }
     }
 }
