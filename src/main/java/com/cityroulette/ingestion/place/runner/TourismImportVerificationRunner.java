@@ -33,7 +33,7 @@ public class TourismImportVerificationRunner implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(TourismImportVerificationRunner.class);
     private static final List<String> ORDERED_PROVIDERS = List
             .of("TOUR_API", "BUSAN_ATTRACTION",
-                    "BUSAN_RESTAURANT", "BUSAN_FOODIE", "BUSAN_GALMAETGIL");
+                    "BUSAN_RESTAURANT", "BUSAN_GALMAETGIL");
 
     private final DataSource dataSource;
     private final JdbcTemplate jdbc;
@@ -181,7 +181,6 @@ public class TourismImportVerificationRunner implements ApplicationRunner {
         result.put("TOUR_API", apiKeys.getTour().isConfigured());
         result.put("BUSAN_ATTRACTION", apiKeys.getBusan().getAttraction().isConfigured());
         result.put("BUSAN_RESTAURANT", apiKeys.getBusan().getRestaurant().isConfigured());
-        result.put("BUSAN_FOODIE", apiKeys.getBusan().getFoodie().isConfigured());
         result.put("BUSAN_GALMAETGIL", apiKeys.getBusan().getGalmaetgil().isConfigured());
         return Collections.unmodifiableMap(result);
     }

@@ -16,7 +16,6 @@ class ExternalApiPropertiesTest {
                         "external.api.tour.key", "tour",
                         "external.api.busan.attraction.key", "attraction",
                         "external.api.busan.restaurant.key", "restaurant",
-                        "external.api.busan.foodie.key", "foodie",
                         "external.api.busan.galmaetgil.key", "galmaetgil")))
                 .bind("external.api", ExternalApiProperties.class)
                 .orElseThrow(() -> new IllegalStateException("설정 바인딩 실패"));
@@ -24,7 +23,6 @@ class ExternalApiPropertiesTest {
         assertThat(properties.getTour().getKey()).isEqualTo("tour");
         assertThat(properties.getBusan().getAttraction().getKey()).isEqualTo("attraction");
         assertThat(properties.getBusan().getRestaurant().getKey()).isEqualTo("restaurant");
-        assertThat(properties.getBusan().getFoodie().getKey()).isEqualTo("foodie");
         assertThat(properties.getBusan().getGalmaetgil().getKey()).isEqualTo("galmaetgil");
     }
 

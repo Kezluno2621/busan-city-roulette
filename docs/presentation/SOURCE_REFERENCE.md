@@ -3,7 +3,7 @@
 - 브랜치 `main`, 기준 HEAD `b679067`. 발표 내용은 작업 트리의 실제 구현을 읽고 정리했습니다. 이전 서식 변경이 남아 있으며 발표 제작 중 이를 덮어쓰지 않았습니다.
 - 조사 범위는 애플리케이션과 테스트 Java, Thymeleaf, JavaScript/CSS, Flyway V1~V12, application 설정, Gradle, README, 제출 검증, 기존 슬라이드와 대본, Git 이력입니다.
 - 기술 스택은 Java 17, Spring Boot, Spring Data JPA, Spring Security, Thymeleaf, JavaScript, CSS, Leaflet, MySQL입니다. [build.gradle](../../build.gradle) · [application.properties](../../src/main/resources/application.properties)
-- 장소 및 출처 각 395건, 원천 4종, Java 259개는 제출 검증 기록의 값입니다. 이번 작업은 코드 자료 제작이며 외부 API나 실제 DB를 새로 호출하지 않았습니다.
+- 장소 및 출처 각 395건과 원천 4종은 기존 제출 DB 복원 기록입니다. 최신 회귀 검증에서는 Java 테스트 258개가 통과했습니다.
 
 ## 슬라이드와 소스 매핑
 
@@ -45,7 +45,6 @@
 - [src/main/java/com/cityroulette/integration/tourapi/TourismApiClient.java](../../src/main/java/com/cityroulette/integration/tourapi/TourismApiClient.java) · getBusanPlaces, 검증 및 재시도
 - [src/main/java/com/cityroulette/integration/busan/BusanJsonApiClient.java](../../src/main/java/com/cityroulette/integration/busan/BusanJsonApiClient.java) · getPage, 공급자 결과 코드와 JSON envelope 검증
 - [src/main/java/com/cityroulette/ingestion/place/mapper/BusanGalmaetgilPlaceMapper.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/BusanGalmaetgilPlaceMapper.java) · map, category
-- [src/main/java/com/cityroulette/ingestion/place/mapper/BusanFoodiePlaceMapper.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/BusanFoodiePlaceMapper.java) · map, THEME_CONTENT 분류
 - [src/main/java/com/cityroulette/integration/kakao/KakaoLocalApiClient.java](../../src/main/java/com/cityroulette/integration/kakao/KakaoLocalApiClient.java) · 키워드 검색 REST 요청
 - [src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java](../../src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java) · search, searchSavedPlaces
 - [src/main/resources/application-demo.properties](../../src/main/resources/application-demo.properties) · demo 출발지 로컬 DB 검색 설정
@@ -65,7 +64,7 @@
 
 - [src/main/java/com/cityroulette/integration/tourapi/dto/TourismPlaceDto.java](../../src/main/java/com/cityroulette/integration/tourapi/dto/TourismPlaceDto.java) · contentid, title, mapx, mapy
 - [src/main/java/com/cityroulette/integration/busan/dto/BusanAttractionItem.java](../../src/main/java/com/cityroulette/integration/busan/dto/BusanAttractionItem.java) · UC_SEQ, MAIN_TITLE, LAT, LNG
-- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 필드와 PLACE / THEME_CONTENT
+- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 장소 필드와 원천 정보
 - [src/main/java/com/cityroulette/ingestion/place/mapper/PlaceTextNormalizer.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/PlaceTextNormalizer.java) · normalizeName, normalizeAddress
 - [src/main/java/com/cityroulette/ingestion/place/mapper/PlaceCoordinateNormalizer.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/PlaceCoordinateNormalizer.java) · normalize, isValidBusan
 - [src/main/java/com/cityroulette/ingestion/place/PlaceImportService.java](../../src/main/java/com/cityroulette/ingestion/place/PlaceImportService.java) · importItems, synchronize, recordCandidates, matchReason
@@ -175,14 +174,14 @@
 - [src/main/resources/db/migration/V11__create_place_favorites.sql](../../src/main/resources/db/migration/V11__create_place_favorites.sql) · 회원과 장소 FK 및 복합 UNIQUE
 - [src/main/resources/db/migration/V4__create_trip_records_table.sql](../../src/main/resources/db/migration/V4__create_trip_records_table.sql) · 여행 기록과 회원 관계
 
-### A02. Flyway에 남은 교통 스키마
+### 참고. Flyway에 남은 교통 스키마
 
 - [src/main/resources/db/migration/V8__create_bus_transport_tables.sql](../../src/main/resources/db/migration/V8__create_bus_transport_tables.sql) · 이전 교통 테이블, FK 및 정차 순서
 - [src/main/resources/db/migration/V9__index_bus_stop_coordinates.sql](../../src/main/resources/db/migration/V9__index_bus_stop_coordinates.sql) · 이전 버스 정류장 좌표 인덱스
 - [src/main/java/com/cityroulette/domain/recommendation/service/PersonalizedRecommendationService.java](../../src/main/java/com/cityroulette/domain/recommendation/service/PersonalizedRecommendationService.java) · recommend, choose, scoreOrder, globalLimitations
 - [src/main/java/com/cityroulette/domain/course/service/CourseGenerationService.java](../../src/main/java/com/cityroulette/domain/course/service/CourseGenerationService.java) · generate, resolveOrigin, applyRecentExclusions, buildCoursePlaces
 
-### A03. 누적 가중치로 한 장소를 뽑는 방법
+### A02. 가중 룰렛 알고리즘 계산 예시
 
 - [src/main/java/com/cityroulette/domain/course/service/CourseCandidateSelector.java](../../src/main/java/com/cityroulette/domain/course/service/CourseCandidateSelector.java) · select, addRequestedCategories, deterministicChoice, randomChoice, randomWeight
 
@@ -197,4 +196,4 @@
 
 - [PlaceSource.java](../../src/main/java/com/cityroulette/domain/place/entity/PlaceSource.java)의 공급자 및 외부 ID와 [V6](../../src/main/resources/db/migration/V6__create_place_sources_and_import_runs.sql)의 복합 UNIQUE를 함께 확인합니다.
 - [SavedCoursePlace.java](../../src/main/java/com/cityroulette/domain/course/entity/SavedCoursePlace.java)의 선택적 장소 참조에 대응해 [V10](../../src/main/resources/db/migration/V10__create_saved_courses.sql)은 원본 장소 삭제 시 FK를 null로 처리합니다. 저장된 이름 등 스냅샷을 유지하는 이유입니다.
-- 버스는 Flyway 스키마에 해당하며 최신 코드에는 대응하는 JPA 경로 탐색 흐름이 없습니다. 발표에서는 부록 A02의 이전 설계로 설명합니다.
+- 버스는 Flyway에 남은 이전 설계입니다. 현행 추천의 거리 계산 기준은 슬라이드 12에서 설명합니다.

@@ -15,11 +15,12 @@
 [![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/kezluno2621/busan-city-roulette?utm_source=readme&utm_medium=badge)
 <img width="11378" height="6330" alt="diagram" src="https://github.com/user-attachments/assets/80d20c95-3a5e-464e-88a4-16aa5cacc9cc" />
 ## 1. Project Overview
->>>>>>> c64b64786d4afb75a6ddcf7efc6390ee59c55fe3
 
 Java 17, Spring Boot 3.5, Spring MVC, Thymeleaf, JavaScript, Gradle, Spring Data JPA, MySQL 8, Flyway를 사용합니다. Controller가 요청을 받고, Service가 업무 규칙을 처리하며, Repository가 DB를 조회합니다. 공개 화면과 회원 기능의 접근 제어는 Spring Security가 담당합니다.
 
 TourAPI, 부산명소, 부산맛집, 갈맷길에서 통합한 공개 데이터는 장소와 출처 각각 395건입니다. 수집기는 필드를 정규화하고 공급자와 원천 ID를 기준으로 재수집을 처리합니다. 추천은 카테고리·직선거리·다양성·데이터 품질을 점수화하며, 룰렛은 점수에 따라 중복 없이 장소를 고릅니다. 지도에는 위치와 방문 순서가 표시됩니다.
+
+Kakao Local API는 출발지 검색에 사용합니다. 시연에서는 `LOCATION_SEARCH_LOCAL_ONLY=true`로 DB에 저장된 장소를 검색할 수 있습니다. [외부 API 설정](docs/features/external-api-setup.md)
 
 ## 로컬 실행
 
@@ -38,4 +39,4 @@ TourAPI, 부산명소, 부산맛집, 갈맷길에서 통합한 공개 데이터�
 - [평가 기준과 구현 근거](submission/EVALUATION-MAPPING.md)
 - [테스트 결과](submission/TEST-RESULTS.md)
 
-Java 17에서 `gradlew.bat --offline clean build`로 JUnit/Spring 테스트 259개를 확인했습니다. Gradle 배포본과 의존성이 캐시되지 않은 PC에서는 첫 실행 때 인터넷 연결이 필요합니다.
+Java 17에서 `gradlew.bat --offline clean build`로 JUnit/Spring 테스트 258개를 확인했습니다. Gradle 배포본과 의존성이 캐시되지 않은 PC에서는 첫 실행 때 인터넷 연결이 필요합니다.

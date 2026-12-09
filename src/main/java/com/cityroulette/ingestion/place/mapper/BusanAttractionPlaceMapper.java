@@ -23,7 +23,7 @@ public class BusanAttractionPlaceMapper implements ProviderPlaceMapper<BusanAttr
         String name = first(item.mainTitle(), item.title());
         String address = text.trimToNull(item.address());
         var point = coordinates.normalize(item.latitude(), item.longitude());
-        return new NormalizedPlace(NormalizedPlace.RecordType.PLACE, "BUSAN_ATTRACTION",
+        return new NormalizedPlace("BUSAN_ATTRACTION",
                 text.trimToNull(item.externalId()), name, text.normalizeName(name), "관광지",
                 address, text.normalizeAddress(address), text.trimToNull(item.district()),
                 point.latitude(), point.longitude(), text.trimToNull(item.description()),

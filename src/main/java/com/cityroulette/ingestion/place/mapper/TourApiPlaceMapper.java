@@ -32,7 +32,7 @@ public class TourApiPlaceMapper implements ProviderPlaceMapper<TourismPlaceDto> 
         String name = text.trimToNull(item.title());
         String address = text.combine(item.addr1(), item.addr2());
         PlaceCoordinateNormalizer.Coordinates point = coordinates.normalize(item.mapy(), item.mapx());
-        return new NormalizedPlace(NormalizedPlace.RecordType.PLACE, "TOUR_API",
+        return new NormalizedPlace("TOUR_API",
                 text.trimToNull(item.contentid()), name, text.normalizeName(name),
                 CATEGORIES.getOrDefault(item.contenttypeid(), "기타"), address,
                 text.normalizeAddress(address), districtFrom(address), point.latitude(), point.longitude(),

@@ -31,7 +31,7 @@ public class BusanGalmaetgilPlaceMapper implements ProviderPlaceMapper<BusanGalm
                 .map(text::trimToNull)
                 .filter(Objects::nonNull)
                 .collect(Collectors.joining("/"));
-        return new NormalizedPlace(NormalizedPlace.RecordType.PLACE, "BUSAN_GALMAETGIL",
+        return new NormalizedPlace("BUSAN_GALMAETGIL",
                 text.trimToNull(item.uc_seq()), name, text.normalizeName(name),
                 category(item.cate1_nm()), null, null, null, point.latitude(), point.longitude(),
                 text.trimToNull(item.itemcntnts()), image(item.main_img_n()),

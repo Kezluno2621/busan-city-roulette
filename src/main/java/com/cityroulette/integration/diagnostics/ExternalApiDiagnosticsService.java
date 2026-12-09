@@ -1,7 +1,6 @@
 package com.cityroulette.integration.diagnostics;
 
 import com.cityroulette.integration.busan.BusanAttractionClient;
-import com.cityroulette.integration.busan.BusanFoodieClient;
 import com.cityroulette.integration.busan.BusanGalmaetgilClient;
 import com.cityroulette.integration.busan.BusanRestaurantClient;
 import com.cityroulette.integration.tourapi.TourismApiClient;
@@ -21,26 +20,21 @@ public class ExternalApiDiagnosticsService {
     private final TourismApiClient tourism;
     private final BusanAttractionClient attraction;
     private final BusanRestaurantClient restaurant;
-    private final BusanFoodieClient foodie;
     private final BusanGalmaetgilClient galmaetgil;
 
     public ExternalApiDiagnosticsService(
             TourismApiClient tourism,
             BusanAttractionClient attraction,
             BusanRestaurantClient restaurant,
-            BusanFoodieClient foodie,
             BusanGalmaetgilClient galmaetgil) {
         this.tourism = tourism;
         this.attraction = attraction;
         this.restaurant = restaurant;
-        this.foodie = foodie;
         this.galmaetgil = galmaetgil;
     }
 
     public List<ExternalApiProbeResult> probeAll() {
-        return List
-                .of(probeTour(), attraction.probe(), restaurant.probe(), foodie.probe(),
-                        galmaetgil.probe());
+        return List.of(probeTour(), attraction.probe(), restaurant.probe(), galmaetgil.probe());
     }
 
     private ExternalApiProbeResult probeTour() {

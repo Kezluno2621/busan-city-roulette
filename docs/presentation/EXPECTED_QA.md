@@ -45,17 +45,17 @@
 - [src/main/java/com/cityroulette/integration/busan/BusanJsonApiClient.java](../../src/main/java/com/cityroulette/integration/busan/BusanJsonApiClient.java) · getPage, 공급자 결과 코드와 JSON envelope 검증
 - [src/main/java/com/cityroulette/ingestion/place/mapper/BusanGalmaetgilPlaceMapper.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/BusanGalmaetgilPlaceMapper.java) · map, category
 
-## Q06. 푸디투어도 제출 장소로 저장하나요?
+## Q06. 출발지 검색 결과가 관광지 수집 DB에 저장되나요?
 
-**슬라이드 05** · 푸디투어 응답을 읽고 미식 테마로 분류합니다. 장소 import는 PLACE만 저장하므로 푸디투어 테마는 제출 장소에서 제외됩니다.
+**슬라이드 05** · Kakao Local 응답의 장소 이름과 좌표를 출발지 후보로 반환합니다. 관광지 수집기는 별도로 네 공공데이터 원천에서 장소를 저장합니다.
 
-- [src/main/java/com/cityroulette/ingestion/place/mapper/BusanFoodiePlaceMapper.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/BusanFoodiePlaceMapper.java) · map, THEME_CONTENT 분류
-- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 필드와 PLACE / THEME_CONTENT
+- [src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java](../../src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java) · search, 출발지 후보 반환
+- [src/main/java/com/cityroulette/ingestion/place/PlaceCollectionService.java](../../src/main/java/com/cityroulette/ingestion/place/PlaceCollectionService.java) · collect, 관광지 수집과 저장
 - [src/main/java/com/cityroulette/ingestion/place/PlaceImportService.java](../../src/main/java/com/cityroulette/ingestion/place/PlaceImportService.java) · importItems, synchronize, recordCandidates, matchReason
 
 ## Q07. 카카오 API의 역할은 무엇인가요?
 
-**슬라이드 05** · 일반 설정에서 출발지의 키워드 검색에 Kakao Local을 사용합니다. demo의 로컬 검색은 저장된 장소 DB를 조회합니다. 지도 자체는 Leaflet입니다.
+**슬라이드 05** · 출발지의 키워드 검색에 Kakao Local을 사용합니다. demo에서 로컬 검색 모드를 켜면 저장된 장소 DB를 조회합니다. 지도 자체는 Leaflet입니다.
 
 - [src/main/java/com/cityroulette/integration/kakao/KakaoLocalApiClient.java](../../src/main/java/com/cityroulette/integration/kakao/KakaoLocalApiClient.java) · 키워드 검색 REST 요청
 - [src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java](../../src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java) · search, searchSavedPlaces
@@ -111,7 +111,7 @@
 - [src/main/java/com/cityroulette/integration/tourapi/dto/TourismPlaceDto.java](../../src/main/java/com/cityroulette/integration/tourapi/dto/TourismPlaceDto.java) · contentid, title, mapx, mapy
 - [src/main/java/com/cityroulette/integration/busan/dto/BusanAttractionItem.java](../../src/main/java/com/cityroulette/integration/busan/dto/BusanAttractionItem.java) · UC_SEQ, MAIN_TITLE, LAT, LNG
 - [src/main/java/com/cityroulette/ingestion/place/provider/ProviderMappingSupport.java](../../src/main/java/com/cityroulette/ingestion/place/provider/ProviderMappingSupport.java) · map, 공급자 DTO 변환
-- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 필드와 PLACE / THEME_CONTENT
+- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 장소 필드와 원천 정보
 
 ## Q15. 원본 이름과 정규화 이름을 왜 따로 저장하나요?
 
@@ -342,7 +342,7 @@
 
 ## Q46. 검증 수치는 어디서 확인할 수 있나요?
 
-**슬라이드 17** · 제출 검증 기록에 Java 259개 통과와 MySQL에서 장소 및 출처 각 395건 복원 결과가 있습니다. 기존 334개는 과거 발표 문서 수치입니다.
+**슬라이드 17** · 제출 검증 기록에 최신 Java 테스트 258개 통과와 기존 MySQL에서 장소 및 출처 각 395건 복원 결과가 있습니다.
 
 - [submission/TEST-RESULTS.md](../../submission/TEST-RESULTS.md) · Java 및 MySQL 검증 기록
 - [submission/db/README.md](../../submission/db/README.md) · 제출 SQL 복원과 장소·출처 수

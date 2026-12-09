@@ -1,8 +1,6 @@
 package com.cityroulette.ingestion.place.mapper;
 
-import com.cityroulette.ingestion.place.dto.NormalizedPlace;
 import com.cityroulette.integration.busan.dto.BusanAttractionItem;
-import com.cityroulette.integration.busan.dto.BusanFoodieItem;
 import com.cityroulette.integration.busan.dto.BusanGalmaetgilItem;
 import com.cityroulette.integration.busan.dto.BusanRestaurantItem;
 import org.junit.jupiter.api.Test;
@@ -38,14 +36,12 @@ class ProviderPlaceMapperTest {
     }
 
     @Test
-    void classifiesFoodieThemeAndKeepsGalmaetgilPlaceSeparate() {
-        var foodie = new BusanFoodiePlaceMapper(text).map(new BusanFoodieItem("30", "미식 여행", "", "", "", "내용", "img"));
+    void mapsGalmaetgilPlaceWithCourseMetadata() {
         var galmaet = new BusanGalmaetgilPlaceMapper(text, coordinates)
                 .map(
                         new BusanGalmaetgilItem("40", "", "전망대", "장소", "명소", "35.1", "129.1", "1코스", "1구간", "/a.jpg",
                                 "내용"));
-        assertThat(foodie.recordType()).isEqualTo(NormalizedPlace.RecordType.THEME_CONTENT);
-        assertThat(galmaet.recordType()).isEqualTo(NormalizedPlace.RecordType.PLACE);
+        assertThat(galmaet.name()).isEqualTo("전망대");
         assertThat(galmaet.sourceCategory()).contains("1코스", "1구간");
         assertThat(galmaet.imageLicense()).isEqualTo("공공데이터포털 이용허락범위 제한 없음");
     }

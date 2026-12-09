@@ -71,7 +71,7 @@
 
 **발표 대본**
 
-공개 화면에서는 부산 장소를 검색할 수 있습니다. 즉흥 여행은 출발지 없이도 시작할 수 있고, 맞춤 여행은 출발지와 카테고리 조건을 사용합니다. 마음에 드는 결과는 로그인해서 저장하고, 방문 기록과 사진도 따로 보관합니다.
+비회원도 통합 장소 DB를 검색하고 즉흥 코스나 맞춤 코스를 만들 수 있습니다. 즉흥은 기본 설정으로 시작하고, 맞춤은 출발지와 선호 조건을 반영합니다. 로그인하면 서버에서 만든 코스를 저장하고, 관심 장소나 여행 사진을 내 계정에서 관리할 수 있습니다.
 
 **예상 질문과 답변**
 
@@ -101,15 +101,15 @@
 
 **발표 대본**
 
-수집 쪽에서는 외부 API에서 받은 데이터를 변환해 MySQL에 저장합니다. 사용자가 코스 버튼을 누르면 브라우저가 Spring Boot에 JSON을 보내고, Controller가 Service를 호출합니다. Service는 Repository로 저장된 후보를 읽어 결과를 반환합니다.
+왼쪽 수집기는 공공데이터를 공통 형식으로 바꿔 MySQL에 저장합니다. 오른쪽 사용자 서비스는 Controller와 Service, Repository를 거쳐 저장된 장소를 읽어 코스를 만듭니다. 관광 API에 일시 장애가 생겨도 기존 장소는 활용할 수 있고, 최신 정보는 별도로 다시 수집합니다.
 
 **예상 질문과 답변**
 
 **추천 버튼마다 관광 API를 호출하나요?** 수집기는 별도로 실행합니다. 코스 생성은 MySQL 후보를 조회합니다. 출발지 키워드 검색은 별도의 경로입니다.
 
-## 05. 공공데이터 API 활용
+## 05. 공공데이터 4종과 출발지 검색 API
 
-- **핵심 내용** — Kakao Local은 출발지 검색에 사용하고, 푸디투어는 테마로 분류합니다
+- **핵심 내용** — 네 공공데이터 API로 장소 DB를 구축하고 Kakao Local로 출발지를 검색합니다.
 - **목적** — 수집용 원천과 사용자 입력을 돕는 API를 구분한다.
 - **입력** — 공급자 API 응답 또는 출발지 키워드
 - **내부 처리·호출 관계** — 관광 원천은 공급자 DTO로 읽는다. 출발지 검색은 설정에 따라 Kakao REST 또는 DB를 사용한다.
@@ -122,7 +122,6 @@
 - [src/main/java/com/cityroulette/integration/tourapi/TourismApiClient.java](../../src/main/java/com/cityroulette/integration/tourapi/TourismApiClient.java) · getBusanPlaces, 검증 및 재시도
 - [src/main/java/com/cityroulette/integration/busan/BusanJsonApiClient.java](../../src/main/java/com/cityroulette/integration/busan/BusanJsonApiClient.java) · getPage, 공급자 결과 코드와 JSON envelope 검증
 - [src/main/java/com/cityroulette/ingestion/place/mapper/BusanGalmaetgilPlaceMapper.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/BusanGalmaetgilPlaceMapper.java) · map, category
-- [src/main/java/com/cityroulette/ingestion/place/mapper/BusanFoodiePlaceMapper.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/BusanFoodiePlaceMapper.java) · map, THEME_CONTENT 분류
 - [src/main/java/com/cityroulette/integration/kakao/KakaoLocalApiClient.java](../../src/main/java/com/cityroulette/integration/kakao/KakaoLocalApiClient.java) · 키워드 검색 REST 요청
 - [src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java](../../src/main/java/com/cityroulette/domain/recommendation/service/LocationSearchService.java) · search, searchSavedPlaces
 - [src/main/resources/application-demo.properties](../../src/main/resources/application-demo.properties) · demo 출발지 로컬 DB 검색 설정
@@ -130,13 +129,13 @@
 
 **발표 대본**
 
-장소를 구축한 원천은 한국관광공사의 TourAPI와 부산시의 명소, 맛집, 갈맷길입니다. 푸디투어도 클라이언트가 있지만 테마로 분류해서 장소 등록에서 제외합니다. 카카오는 출발지 키워드 검색용이고, demo에서는 DB 검색을 사용합니다.
+왼쪽의 네 공공데이터 API는 공통 형식으로 변환해 MySQL에 저장했습니다. 제출 DB 복원 기준으로 장소는 395개입니다. 오른쪽의 Kakao Local은 키워드로 장소를 찾아 주소와 좌표를 얻고, 선택한 좌표로 출발지 직선거리를 계산합니다. API 키가 없거나 로컬 검색 모드이면 저장된 장소를 검색합니다.
 
 **예상 질문과 답변**
 
 **제출 데이터의 제공 기관과 API는 무엇인가요?** 한국관광공사 TourAPI와 부산광역시 명소·맛집·갈맷길입니다. 제출 SQL 복원 결과는 장소와 출처 각각 395건, 원천 공급자 네 곳입니다.
 
-## 06. API 데이터 수집 원리
+## 06. 공공데이터 API 수집 원리
 
 - **핵심 내용** — HTTP 성공과 API 본문의 결과 코드를 각각 확인합니다
 - **목적** — 큰 응답과 실패를 페이지 단위로 관리한다.
@@ -158,7 +157,7 @@
 
 **발표 대본**
 
-예를 들어 TourAPI의 areaBasedList2에 부산 지역 코드 26과 페이지 번호를 보냅니다. 인증키는 서버 설정에서 읽습니다. JSON을 DTO로 해석한 뒤 지역을 다시 확인하고, Mapper를 거쳐 공통 장소 데이터로 바꿉니다. 수집기는 요청한 건수나 마지막 페이지에서 멈춥니다.
+TourAPI에 인증키와 부산 지역 코드 26, 페이지 번호와 건수를 넣어 JSON을 요청합니다. HTTP 상태와 본문 결과 코드를 각각 확인하고, 일시 오류일 때 첫 요청을 포함해 최대 세 번 시도합니다. 응답은 DTO로 읽고 Mapper로 공통 장소 형식으로 바꿔 MySQL에 저장합니다. 요청한 건수를 채우거나 마지막 페이지에 도달하면 멈춥니다.
 
 **예상 질문과 답변**
 
@@ -178,7 +177,7 @@
 
 - [src/main/java/com/cityroulette/integration/tourapi/dto/TourismPlaceDto.java](../../src/main/java/com/cityroulette/integration/tourapi/dto/TourismPlaceDto.java) · contentid, title, mapx, mapy
 - [src/main/java/com/cityroulette/integration/busan/dto/BusanAttractionItem.java](../../src/main/java/com/cityroulette/integration/busan/dto/BusanAttractionItem.java) · UC_SEQ, MAIN_TITLE, LAT, LNG
-- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 필드와 PLACE / THEME_CONTENT
+- [src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java](../../src/main/java/com/cityroulette/ingestion/place/dto/NormalizedPlace.java) · 공통 장소 필드와 원천 정보
 - [src/main/java/com/cityroulette/ingestion/place/mapper/PlaceTextNormalizer.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/PlaceTextNormalizer.java) · normalizeName, normalizeAddress
 - [src/main/java/com/cityroulette/ingestion/place/mapper/PlaceCoordinateNormalizer.java](../../src/main/java/com/cityroulette/ingestion/place/mapper/PlaceCoordinateNormalizer.java) · normalize, isValidBusan
 - [src/main/java/com/cityroulette/ingestion/place/PlaceImportService.java](../../src/main/java/com/cityroulette/ingestion/place/PlaceImportService.java) · importItems, synchronize, recordCandidates, matchReason
@@ -187,7 +186,7 @@
 
 **발표 대본**
 
-TourAPI의 contentid와 부산시의 UC_SEQ를 같은 외부 ID 필드에 담습니다. 저장할 때는 공급자 이름도 함께 비교하기 때문에 서로 다른 API의 숫자가 같아도 충돌하지 않습니다. 정규화 이름이 같고 주소나 가까운 좌표가 맞으면 병합 후보로만 기록합니다.
+TourAPI와 부산명소 API의 필드 이름이 달라서 먼저 NormalizedPlace라는 공통 형식으로 맞춥니다. 저장할 때 공급처와 외부 ID가 같으면 갱신하고, 새 원천 ID면 등록합니다. 정규화한 이름이 같으면서 주소가 일치하거나 좌표가 100미터 이내라면, 나중에 확인할 병합 후보로 남깁니다.
 
 **예상 질문과 답변**
 
@@ -200,7 +199,7 @@ TourAPI의 contentid와 부산시의 UC_SEQ를 같은 외부 ID 필드에 담습
 - **입력** — 내부 장소 ID, 공급자, 원천 ID, 정규화 값
 - **내부 처리·호출 관계** — FK와 UNIQUE로 중복을 방지하고, 실행 이력은 별도 테이블에 기록한다.
 - **출력** — 장소와 출처 관계 및 소유권 기반 회원 데이터
-- **한계** — 이전 버스 스키마는 A02에서 현재 서비스와 구분한다.
+- **한계** — 이전 버스 스키마와 현행 거리 기준의 차이는 슬라이드 12 학습 자료에서 설명한다.
 - **추가 확인** — [전체 ERD](assets/diagrams/full-erd.md)의 V3/V4/V6/V8/V10/V11/V12 표기를 비교합니다.
 
 **관련 클래스·메서드와 실제 경로**
@@ -214,7 +213,7 @@ TourAPI의 contentid와 부산시의 UC_SEQ를 같은 외부 ID 필드에 담습
 
 **발표 대본**
 
-places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. place_sources는 이 ID를 외래 키로 사용하고, 공급자와 외부 ID를 묶어 유일하게 관리합니다. 이름은 화면 표시용과 조회 비교용을 따로 두고, 수집 이력은 import_runs에서 확인합니다.
+places의 내부 ID에 여러 출처를 연결합니다. 출처는 공급처와 외부 ID를 묶어 중복 등록을 막습니다. 유사 장소는 두 장소의 ID와 판정 근거를 병합 후보에 남기고, 수집의 결과와 오류는 import_runs에서 따로 확인합니다.
 
 **예상 질문과 답변**
 
@@ -242,7 +241,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-먼저 지역과 카테고리 모드로 DB 후보를 줄이고, 좌표가 유효한 후보를 비교합니다. 네 점수는 모두 0에서 100 사이입니다. 카테고리가 선호와 맞으면 100이고, 거리는 50킬로미터를 기준으로 멀어질수록 점수가 줄어듭니다. 위도와 경도 두 점 사이의 간격은 지구를 구로 보는 Haversine으로 구합니다. 후보 안에서 흔하지 않은 유형에 다양성 점수를 주고, 주소와 설명, 이미지 필드가 채워졌는지로 정보 품질을 봅니다. 설정값은 30, 30, 15, 15여서 네 점수의 가중 합을 90으로 나눕니다. 최종 후보는 점수, 거리, ID 순으로 정렬합니다. 입력한 시간과 예산은 저장이나 안내에 쓰이지만 실제 소요시간과 비용 자료가 없어서 추천 점수에 포함하지 않습니다.
+먼저 지역과 카테고리 모드로 DB 후보를 줄이고, 좌표가 유효한 후보를 비교합니다. 네 점수는 모두 0에서 100 사이입니다. 카테고리가 선호와 맞으면 100이고, 거리는 50킬로미터를 기준으로 멀어질수록 점수가 줄어듭니다. 위도와 경도 두 점 사이의 간격은 지구를 구로 보는 Haversine으로 구합니다. 후보 안에서 흔하지 않은 유형에 다양성 점수를 주고, 주소와 설명, 이미지 필드가 채워졌는지로 정보 품질을 봅니다. 설정값은 30, 30, 15, 15여서 네 점수의 가중 합을 90으로 나눕니다. 최종 후보는 점수, 거리, ID 순으로 정렬합니다. 입력한 시간과 예산은 저장이나 안내에 쓰이지만 실제 소요시간과 비용 자료가 없어서 추천 점수에 포함하지 않습니다. 이렇게 정렬한 후보를 다음 단계 룰렛에 넘깁니다.
 
 **예상 질문과 답변**
 
@@ -258,6 +257,8 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 가상 예시로 카테고리가 일치하고, 출발점에서 8km이며, 후보 20개 중 5개가 같은 카테고리이고, 주소와 설명이 있는 장소라면 C=100, L=84, V=80, Q=90입니다. 최종 결과는 `(30×100 + 30×84 + 15×80 + 15×90) / 90 = 89.67점`입니다.
 
 ## 10. 가중 랜덤 알고리즘
+
+[오프라인 시뮬레이터](roulette-simulator.html)에서 랜덤성을 바꿔 첫 선택 확률을 확인할 수 있습니다. 네 가상 후보를 비교하며 역할 계수 D는 동일하게 둡니다.
 
 - **핵심 내용** — 후보 범위는 넓어지고 추천 점수의 확률 격차는 줄어듭니다
 - **목적** — 추천 품질을 반영하면서도 여러 장소를 발견하게 한다.
@@ -283,7 +284,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **랜덤성 0에서 확률은 어떻게 계산하나요?** 확률식을 호출하지 않고 결정적 선택 경로로 갑니다. 사전 카테고리 선택과 역할 후보 구성 이후 남은 후보에 적용됩니다.
 
-## 11. 여행 코스 생성 원리
+## 11. 여행 코스 생성 및 방문 순서 최적화
 
 - **핵심 내용** — 거리 제한 안에서 음식점과 같은 역할의 연속 방문을 줄입니다
 - **목적** — 장소 선택과 방문 순서 결정을 분리한다.
@@ -291,7 +292,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - **내부 처리·호출 관계** — generate → recommend → select → order → 응답. 기준 코스는 최근접 이웃, 후보 순서 비교는 최대 5!=120개.
 - **출력** — 지도에 표시할 좌표·순번, 구간별 직선거리, 저장 토큰
 - **한계** — 출발지 생략 시 첫 구간은 0m. 비교 대상은 선택된 장소와 허용 거리 범위로 한정한다.
-- **추가 확인** — 슬라이드의 값과 실제 파일을 비교한 뒤 수정 이력에 확인 결과를 적습니다.
+- **그림 읽는 법** — S는 출발지, 실선은 선택한 방문 순서, 점선은 비교하는 구간입니다.
 
 **관련 클래스·메서드와 실제 경로**
 
@@ -312,9 +313,9 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **출발지 없이 지도가 왜 정상적으로 나오나요?** 즉흥의 내부 기준 좌표는 후보 평가에만 쓰고 출발지 선택 여부를 false로 둡니다. 지도는 첫 추천 장소부터 방문 순서를 표시합니다.
 
-## 12. 교통데이터 활용 원리
+## 12. 거리 계산 및 교통 정보의 한계
 
-- **핵심 내용** — 버스 노선 스키마는 이전 마이그레이션에 남아 있습니다
+- **핵심 내용** — 두 좌표 사이의 지표면 최단 거리를 추천 점수와 방문 순서 계산에 사용합니다.
 - **목적** — 현재 기능과 이전 개발 범위를 정확히 구분한다.
 - **입력** — 장소 위경도, 이전 버전의 노선·정류장 정의
 - **내부 처리·호출 관계** — 현행 추천은 Haversine과 순서만 계산한다. 버스 스키마는 Flyway V8~V9의 이력이다.
@@ -333,13 +334,13 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-이전 버스 구조는 노선과 정류장을 정차 순서로 연결했습니다. 최신 코드에는 버스 수집과 경로 검증 호출이 없어서 추천은 직선거리만 사용합니다. 교통 상태는 NOT_EVALUATED이고, 실제 이동 시간과 요금은 산정하지 않습니다.
+현재 추천은 위도와 경도를 하버사인 공식에 넣어 두 지점의 직선거리를 계산합니다. 오른쪽 그림처럼 실제 이동은 도로와 대중교통망을 따릅니다. 현재 추천 점수에는 직선거리를 사용하며, 이동 시간과 교통비는 평가하지 않습니다.
 
 **예상 질문과 답변**
 
 **현재 앱이 버스를 직접 검색하거나 환승을 알려주나요?** 최신 코스 서비스는 버스 수집이나 그래프 탐색을 호출하지 않습니다. 스키마에는 역사적 CREATE TABLE이 남아 있으며, 기능을 시연할 때는 지도와 직선거리만 설명합니다.
 
-## 13. 주요 기능의 작동 원리
+## 13. 여행 코스 저장 및 여행 기록 관리
 
 - **핵심 내용** — 여행 사진은 파일로 저장하고 DB에는 첨부 정보와 소유자를 기록합니다
 - **목적** — 사용자가 생성 결과를 재조회하도록 하면서 데이터 중복과 변조를 줄인다.
@@ -347,7 +348,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - **내부 처리·호출 관계** — issue → consume → 코스/방문 장소 저장. 즐겨찾기는 복합 UNIQUE, 파일은 MIME·확장자·크기 확인과 UUID 파일명.
 - **출력** — 회원 소유 코스, 즐겨찾기, 여행 기록
 - **한계** — 토큰은 메모리에 30분 동안 보관하며 한 번 소비된다. 서버 재시작 시 미저장 토큰은 사라진다.
-- **추가 확인** — 슬라이드의 값과 실제 파일을 비교한 뒤 수정 이력에 확인 결과를 적습니다.
+- **그림 읽는 법** — Spring Boot가 업로드를 검증하고, 이미지 파일은 저장 디렉터리에, 여행 기록과 첨부 정보는 MySQL에 저장합니다.
 
 **관련 클래스·메서드와 실제 경로**
 
@@ -361,13 +362,13 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-코스를 생성하면 서버가 결과를 잠시 보관하고 저장 토큰을 줍니다. 로그인한 사용자가 저장하면 서버가 이 결과를 가져와 장소명과 좌표, 방문 순서를 함께 보관합니다. 즐겨찾기는 회원과 장소의 연결이고, 사진은 파일로 저장한 뒤 파일명 같은 메타데이터를 여행 기록에 넣습니다.
+코스 저장에는 30분 동안 유효한 일회용 토큰을 사용합니다. 서버가 만든 방문 순서와 저장 당시 장소 정보를 함께 보관합니다. 즐겨찾기는 회원과 장소 ID의 조합으로 중복을 막습니다. 여행 사진은 검증 후 파일로 저장하고, MySQL에는 여행 기록과 첨부 정보를 저장합니다.
 
 **예상 질문과 답변**
 
 **클라이언트가 장소 목록을 바꿔 저장할 수 있나요?** 저장 요청은 제목과 생성 토큰을 전달합니다. 서버가 토큰에 연결된 스냅샷을 소비해 방문 장소를 구성합니다. 토큰은 30분 안에 한 번만 사용할 수 있습니다.
 
-## 14. 회원 관리 및 보안
+## 14. 회원 인증 및 보안
 
 - **핵심 내용** — BCrypt 해시, 세션 로그인, CSRF, 리소스 소유권을 함께 적용합니다
 - **목적** — 회원 식별과 각 자료에 대한 소유권 확인을 분리한다.
@@ -375,7 +376,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - **내부 처리·호출 관계** — MemberService.register, Security 설정, 사용자 조회, 서비스별 소유권 조건을 적용한다.
 - **출력** — 회원 계정과 권한에 맞는 응답
 - **한계** — BCrypt는 로그인 검증에 쓰는 단방향 해시다. 저장 코스 제목 수정은 버전 충돌도 처리한다.
-- **추가 확인** — 슬라이드의 값과 실제 파일을 비교한 뒤 수정 이력에 확인 결과를 적습니다.
+- **그림 읽는 법** — Spring Security가 세션과 경로 접근 권한을 확인하고, 코스·여행 기록 서비스는 현재 회원을 조건으로 데이터를 조회합니다.
 
 **관련 클래스·메서드와 실제 경로**
 
@@ -389,7 +390,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-회원가입은 중복 계정을 확인하고 비밀번호는 BCrypt 해시로 저장합니다. 로그인 이후 Spring Security가 공개 경로와 회원 경로를 구분합니다. 코스나 기록은 ID만 조회하지 않고 현재 사용자 조건이 맞는지 확인해서 다른 회원의 데이터에 접근하지 못하게 합니다.
+비밀번호는 솔트를 적용한 BCrypt 해시로 저장하고 로그인 상태는 서버 세션에 유지합니다. 저장이나 삭제처럼 데이터를 바꾸는 요청은 CSRF 토큰을 검증합니다. Spring Security가 회원 경로의 접근을 제어하고, 코스와 여행 기록은 서비스에서 로그인한 회원의 데이터인지 확인합니다.
 
 **예상 질문과 답변**
 
@@ -400,7 +401,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - **핵심 내용** — 코스를 두 번 생성한 뒤 지도와 저장 결과를 확인합니다
 - **목적** — 데이터·추천·교통 한계·저장 기능을 하나의 사용자 흐름으로 보여준다.
 - **입력** — demo DB의 출발지, 고정 조건, 랜덤성 0 및 100
-- **내부 처리·호출 관계** — 메인 → 즉흥 → 맞춤 두 번 → 지도 → 로그인 및 저장 → 내 코스
+- **내부 처리·호출 관계** — LIVE DEMO → 맞춤 조건 고정 → 0%·100% 생성 → 지도 → 로그인 및 저장 → 내 코스
 - **출력** — 방문 순서와 저장 결과 확인
 - **한계** — 두 결과가 항상 다르지는 않다. 현재 화면의 0·100 비교와 로그인 후 저장 캡처는 리허설 중 확보할 자료다.
 - **추가 확인** — 같은 조건에서 랜덤성만 바꾼 두 화면과 저장된 코스 결과를 리허설에서 확보합니다.
@@ -417,13 +418,13 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-먼저 메인에서 즉흥 룰렛을 실행합니다. 그다음 맞춤 코스에서 출발지와 지역, 카테고리와 장소 수를 고정합니다. 랜덤성을 0으로 생성한 뒤 100으로 한 번 더 실행하고 후보가 어떻게 달라지는지 비교합니다. 결과가 같아도 무작위 선택에서는 가능한 일이라고 설명합니다. 마지막으로 지도에서 방문 순서를 보고 로그인한 계정으로 코스를 저장한 다음 내 코스에 나타나는지 확인합니다.
+맞춤 코스에서 출발지, 지역, 카테고리, 장소 수를 고정합니다. 먼저 랜덤성 0%로 만들고, 100%로 다시 만들어 결과를 비교합니다. 100%에서도 점수는 반영되므로 같은 장소가 나올 수 있습니다. 지도에서 방문 순서를 보고, 로그인한 계정으로 저장한 뒤 내 코스에서 열어 봅니다.
 
 **예상 질문과 답변**
 
 **같은 조건에서 결과가 같으면 룰렛이 고장인가요?** 랜덤 결과가 반복될 수 있습니다. 0은 결정 선택이고 100은 여전히 점수 기반 추첨입니다. UI는 서버가 정한 결과로 애니메이션을 표시합니다.
 
-## 16. 한계점 및 개선 방향
+## 16. 한계점 및 향후 개선 방향
 
 - **핵심 내용** — 현재는 위치와 장소 특성을 중심으로 여행 후보를 제안합니다
 - **목적** — 기능의 현재 범위와 개선 과제를 확인한다.
@@ -431,7 +432,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - **내부 처리·호출 관계** — 품질에 한계가 있는 필드는 안내하고 장소를 비교한다.
 - **출력** — 개선 우선순위
 - **한계** — 영업시간·휴무일, 실시간 교통, 선호 학습은 현재 범위 밖이다.
-- **추가 확인** — 슬라이드의 값과 실제 파일을 비교한 뒤 수정 이력에 확인 결과를 적습니다.
+- **그림 읽는 법** — 공공데이터 통합과 위치 기반 추천은 구현 단계이고, 교통 경로 연동과 취향 학습은 향후 단계입니다.
 
 **관련 클래스·메서드와 실제 경로**
 
@@ -443,7 +444,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-원본 장소에 빠진 주소나 좌표가 있고, 같은 곳이라도 표기가 다를 수 있습니다. 다음 단계에서는 영업시간과 요금, 실제 이동 경로를 검증할 데이터를 보강할 수 있습니다.
+현재는 누락과 중복 후보가 있는 부산 데이터를 사용하고, 방문 순서는 직선거리와 직접 입력한 조건을 바탕으로 정합니다. 앞으로는 장소 데이터를 정기적으로 갱신하고 실제 교통 경로를 연결하며, 취향 학습과 지역 확대를 검토할 수 있습니다.
 
 **예상 질문과 답변**
 
@@ -455,7 +456,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - **목적** — 핵심 구현 성과와 검증 범위를 모아 설명한다.
 - **입력** — 제출 SQL 복원 및 기존 테스트 기록
 - **내부 처리·호출 관계** — 정규화, 점수화, 가중 추첨, 거리와 역할을 고려한 순서 비교를 연결한다.
-- **출력** — 장소·출처 각 395건, 공급자 4종, Java 259개 테스트 통과 기록
+- **출력** — 장소·출처 각 395건, 공급처 4곳, 2026-12-09 Gradle 실행 기록 기준 Java 테스트 258개 통과
 - **한계** — 수치는 제출 검증 기록 기준이다. 이번 제작 중 API를 별도로 재호출하지 않았다.
 - **추가 확인** — 슬라이드의 값과 실제 파일을 비교한 뒤 수정 이력에 확인 결과를 적습니다.
 
@@ -470,15 +471,15 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 
 **발표 대본**
 
-네 원천을 통합한 395개 공개 장소를 바탕으로 추천 점수와 가중 룰렛, 방문 순서와 회원 저장까지 연결했습니다. 이 데이터가 코스로 바뀌는 흐름이 프로젝트에서 구현한 핵심입니다.
+공급처 네 곳에서 수집한 공개 장소 395건을 추천 점수, 가중치 기반 룰렛, 방문 순서 결정으로 연결했습니다. 기존 Java 테스트 258개가 모두 통과했습니다. 감사합니다.
 
 **예상 질문과 답변**
 
-**검증 수치는 어디서 확인할 수 있나요?** 제출 검증 기록에 Java 259개 통과와 MySQL에서 장소 및 출처 각 395건 복원 결과가 있습니다. 기존 334개는 과거 발표 문서 수치입니다.
+**검증 수치는 어디서 확인할 수 있나요?** 제출 검증 기록에 최신 Java 테스트 258개 통과와 기존 MySQL에서 장소 및 출처 각 395건 복원 결과가 있습니다.
 
-## A01. 전체 ERD의 현행 서비스 영역
+## A01. 데이터베이스 ERD
 
-장소와 출처, 코스와 코스 장소, 회원과 즐겨찾기·여행 기록의 연결을 설명합니다. import_runs는 독립된 실행 이력입니다.
+현행 핵심 테이블 9개를 공공데이터 수집, 여행 코스 관리, 회원 데이터 관리로 나눠 표시합니다. 병합 후보의 두 외래 키는 모두 `places`를 가리킵니다. 즐겨찾기의 복합 UNIQUE는 회원별 장소 중복을 막습니다. 저장 코스의 방문 장소는 `place_id`가 NULL이어도 저장 당시 장소 스냅샷을 보존합니다. `import_runs`는 독립 수집 이력입니다.
 
 - [src/main/resources/db/migration/V6__create_place_sources_and_import_runs.sql](../../src/main/resources/db/migration/V6__create_place_sources_and_import_runs.sql) · 출처와 중복 후보, 수집 이력
 - [src/main/resources/db/migration/V12__scope_legacy_place_external_id_by_source.sql](../../src/main/resources/db/migration/V12__scope_legacy_place_external_id_by_source.sql) · 전역 external_id UNIQUE 제거
@@ -487,7 +488,7 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - [src/main/resources/db/migration/V11__create_place_favorites.sql](../../src/main/resources/db/migration/V11__create_place_favorites.sql) · 회원과 장소 FK 및 복합 UNIQUE
 - [src/main/resources/db/migration/V4__create_trip_records_table.sql](../../src/main/resources/db/migration/V4__create_trip_records_table.sql) · 여행 기록과 회원 관계
 
-## A02. Flyway에 남은 교통 스키마
+## 참고. Flyway에 남은 교통 스키마
 
 노선별 stop_sequence가 정류장 연결 순서를 구성합니다. 이 테이블을 호출하는 최신 버스 경로 서비스는 없습니다.
 
@@ -496,8 +497,18 @@ places는 화면과 다른 기능이 참조하는 내부 ID를 갖습니다. pla
 - [src/main/java/com/cityroulette/domain/recommendation/service/PersonalizedRecommendationService.java](../../src/main/java/com/cityroulette/domain/recommendation/service/PersonalizedRecommendationService.java) · recommend, choose, scoreOrder, globalLimitations
 - [src/main/java/com/cityroulette/domain/course/service/CourseGenerationService.java](../../src/main/java/com/cityroulette/domain/course/service/CourseGenerationService.java) · generate, resolveOrigin, applyRecentExclusions, buildCoursePlaces
 
-## A03. 누적 가중치로 한 장소를 뽑는 방법
+## A02. 가중 룰렛 알고리즘 계산 예시
 
-R=100에서 첫 추첨의 각 구간 길이는 상대 가중치입니다. 예시 난수 52%는 B의 구간에 들어갑니다.
+가상 후보 A·B·C·D의 점수를 90·75·60·45점으로 두고, 동일한 다양성 계수로 첫 장소 한 곳의 선택 확률을 비교합니다. 랜덤성 100%에서 B의 누적 구간은 약 30.7%~57.8%이며 난수 52%는 이 구간에 들어갑니다.
+
+| 랜덤성 | A (90점) | B (75점) | C (60점) | D (45점) |
+| ---: | ---: | ---: | ---: | ---: |
+| 0% | 100.0% | 0% | 0% | 0% |
+| 25% | 63.9% | 36.1% | 0% | 0% |
+| 50% | 48.9% | 32.0% | 19.1% | 0% |
+| 75% | 37.6% | 28.6% | 20.5% | 13.3% |
+| 100% | 30.7% | 27.1% | 23.2% | 19.0% |
+
+0% 행은 이 예시의 결정적 선택 결과입니다. 나머지 행은 후보별 가중치를 가중치 합으로 나눈 뒤 소수점 첫째 자리로 반올림한 값입니다.
 
 - [src/main/java/com/cityroulette/domain/course/service/CourseCandidateSelector.java](../../src/main/java/com/cityroulette/domain/course/service/CourseCandidateSelector.java) · select, addRequestedCategories, deterministicChoice, randomChoice, randomWeight

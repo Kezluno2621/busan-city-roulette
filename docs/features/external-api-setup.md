@@ -10,7 +10,6 @@
 | 한국관광공사 TourAPI | `TOUR_API_KEY` | `KorService2/areaBasedList2`, 부산 1건 |
 | 부산명소정보 | `BUSAN_ATTRACTION_API_KEY` | `AttractionService/getAttractionKr`, 1건 |
 | 부산맛집정보 | `BUSAN_RESTAURANT_API_KEY` | `FoodService/getFoodKr`, 1건 |
-| 부산푸디투어 | `BUSAN_FOODIE_API_KEY` | `FoodieService/getFoodieKr`, 1건 |
 | 부산 갈맷길 | `BUSAN_GALMAETGIL_API_KEY` | `fbusangmgtourinfo/getgmgtourinfo`, 1건 |
 
 공공데이터포털 서비스별 활용신청이 필요하다. 여러 환경변수에 같은 포털 키를 등록할 수 있지만,
@@ -34,7 +33,6 @@ STS의 개인 실행 설정, `.env`, `application-local.properties`, 실제 키�
 external.api.tour.key=${TOUR_API_KEY:}
 external.api.busan.attraction.key=${BUSAN_ATTRACTION_API_KEY:}
 external.api.busan.restaurant.key=${BUSAN_RESTAURANT_API_KEY:}
-external.api.busan.foodie.key=${BUSAN_FOODIE_API_KEY:}
 external.api.busan.galmaetgil.key=${BUSAN_GALMAETGIL_API_KEY:}
 ```
 
@@ -43,6 +41,8 @@ external.api.busan.galmaetgil.key=${BUSAN_GALMAETGIL_API_KEY:}
 웹 서버 시작은 실패하지 않으며, 호출 시 `NOT_CONFIGURED`로 보고된다.
 
 ## 연결 진단 실행
+
+출발지 키워드 검색은 `KAKAO_REST_API_KEY`를 사용하는 Kakao Local 기능이다. demo에서 `LOCATION_SEARCH_LOCAL_ONLY=true`로 실행하면 저장된 장소 DB를 검색한다. 연결 진단은 위 표의 공공데이터 API 네 개를 점검한다.
 
 진단은 DB 연결이 필요한 Spring Boot 애플리케이션 컨텍스트에서 실행한다. STS의 `Arguments > Program arguments`에
 다음을 추가하고 실행한다.
@@ -87,5 +87,4 @@ external.api.busan.galmaetgil.key=${BUSAN_GALMAETGIL_API_KEY:}
 - [한국관광공사 국문 관광정보 서비스](https://www.data.go.kr/data/15101578/openapi.do)
 - [부산명소정보 서비스](https://www.data.go.kr/data/15063481/openapi.do)
 - [부산맛집정보 서비스](https://www.data.go.kr/data/15063472/openapi.do)
-- [부산푸디투어정보 서비스](https://www.data.go.kr/data/15063507/openapi.do)
 - [갈맷길 관광 정보 안내](https://www.data.go.kr/data/15077606/openapi.do)

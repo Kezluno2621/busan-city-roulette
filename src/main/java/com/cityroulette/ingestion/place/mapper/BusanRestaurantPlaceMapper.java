@@ -23,7 +23,7 @@ public class BusanRestaurantPlaceMapper implements ProviderPlaceMapper<BusanRest
         String name = first(item.mainTitle(), item.title());
         String address = text.combine(item.address1(), item.address2());
         var point = coordinates.normalize(item.latitude(), item.longitude());
-        return new NormalizedPlace(NormalizedPlace.RecordType.PLACE, "BUSAN_RESTAURANT",
+        return new NormalizedPlace("BUSAN_RESTAURANT",
                 text.trimToNull(item.externalId()), name, text.normalizeName(name), "음식점",
                 address, text.normalizeAddress(address), text.trimToNull(item.district()),
                 point.latitude(), point.longitude(), text.trimToNull(item.description()),

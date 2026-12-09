@@ -96,16 +96,6 @@ class PlaceImportServiceTest {
     }
 
     @Test
-    void skipsNonPlaceContentAndCountsRepeatedSourceInPage() {
-        NormalizedPlace theme = new NormalizedPlace(NormalizedPlace.RecordType.THEME_CONTENT, "BUSAN_FOODIE", "T1",
-                "테마", "테마",
-                "미식테마", null, null, null, null, null, null, null, "source", "theme", null, null, null, "부산광역시");
-        var result = service.importItems("BUSAN_FOODIE", List.of(theme), false);
-        assertThat(result.skipped()).isEqualTo(1);
-        assertThat(places.count()).isZero();
-    }
-
-    @Test
     void recordsFailedRunButDryRunCreatesNoRun() {
         PlaceDataProvider failing = new PlaceDataProvider() {
             public String provider() {
@@ -132,7 +122,7 @@ class PlaceImportServiceTest {
     @Test
     void hidesImageWhenSourceHasNoConfirmedImageLicense() {
         NormalizedPlace item = place("image-unlicensed", "라이선스 미확인");
-        item = new NormalizedPlace(item.recordType(), item.provider(), item.externalId(), item.name(),
+        item = new NormalizedPlace(item.provider(), item.externalId(), item.name(),
                 item.normalizedName(), item.category(), item.address(), item.normalizedAddress(), item.district(),
                 item.latitude(), item.longitude(), item.description(), item.imageUrl(), item.sourceUrl(),
                 item.sourceCategory(), item.sourceModifiedAt(), item.contentLicense(), null, item.attribution());
@@ -150,7 +140,7 @@ class PlaceImportServiceTest {
     }
 
     private NormalizedPlace place(String provider, String id, String name) {
-        return new NormalizedPlace(NormalizedPlace.RecordType.PLACE, provider, id, name,
+        return new NormalizedPlace(provider, id, name,
                 name.replace(" ", "").toLowerCase(),
                 "관광지", "부산 해운대구 해운대로 1", "부산해운대구해운대로1", "해운대구", 35.16, 129.16,
                 "설명", "https://example.com/a.jpg", "source", "ATTRACTION", null, "공공데이터", "공공데이터", "부산광역시");

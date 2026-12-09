@@ -69,8 +69,8 @@ public class PlaceImportService {
     }
 
     private boolean valid(String provider, NormalizedPlace item) {
-        return item != null && item.recordType() == NormalizedPlace.RecordType.PLACE
-                && provider.equals(item.provider()) && item.externalId() != null && !item.externalId().isBlank()
+        return item != null && provider.equals(item.provider())
+                && item.externalId() != null && !item.externalId().isBlank()
                 && item.name() != null && !item.name().isBlank() && item.category() != null;
     }
 

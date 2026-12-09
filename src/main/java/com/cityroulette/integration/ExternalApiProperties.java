@@ -21,7 +21,6 @@ public class ExternalApiProperties {
     public static class Busan {
         private final Credential attraction = new Credential();
         private final Credential restaurant = new Credential();
-        private final Credential foodie = new Credential();
         private final Credential galmaetgil = new Credential();
 
         public Credential getAttraction() {
@@ -30,10 +29,6 @@ public class ExternalApiProperties {
 
         public Credential getRestaurant() {
             return restaurant;
-        }
-
-        public Credential getFoodie() {
-            return foodie;
         }
 
         public Credential getGalmaetgil() {

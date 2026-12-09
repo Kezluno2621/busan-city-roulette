@@ -110,7 +110,7 @@ MySQL
 - 이미지 라이선스가 비어 있으면 이미지 URL을 대표 이미지로 저장하지 않는다.
 - `ImportRun`으로 공급자별 실행 결과와 실패 통계를 기록한다.
 
-검증된 demo 데이터 스냅샷은 Place 395건, PlaceSource 395건이며 TourAPI, 부산명소, 부산맛집, 부산갈맷길 네 공급자가 포함되어 있다. 부산푸디투어 표본은 개별 장소가 아닌 테마 콘텐츠여서 Place 적재 대상에서 제외했다.
+검증된 demo 데이터 스냅샷은 Place 395건, PlaceSource 395건이며 TourAPI, 부산명소, 부산맛집, 부산갈맷길 네 원천이 포함되어 있다.
 
 ## 5. 추천 알고리즘
 
@@ -307,7 +307,7 @@ MySQL
 |---|---|
 | 필수 DB | `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD` |
 | 파일 저장 경로 | `UPLOAD_DIR` |
-| 관광 데이터 | `TOUR_API_KEY`, `BUSAN_ATTRACTION_API_KEY`, `BUSAN_RESTAURANT_API_KEY`, `BUSAN_FOODIE_API_KEY`, `BUSAN_GALMAETGIL_API_KEY` |
+| 관광 데이터 | `TOUR_API_KEY`, `BUSAN_ATTRACTION_API_KEY`, `BUSAN_RESTAURANT_API_KEY`, `BUSAN_GALMAETGIL_API_KEY` |
 | 버스 수집 | `BUSAN_BUS_API_KEY` |
 | 출발지 검색 | `KAKAO_REST_API_KEY` |
 | 외부 대중교통 | `ODSAY_API_KEY` |

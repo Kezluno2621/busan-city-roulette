@@ -10,3 +10,7 @@
 | 서버 스모크 테스트 | 임시 MySQL에 연결한 Spring Boot 홈 HTTP 200, 장소 API 총 395건 |
 
 [공개 장소 목록](../docs/submission/screenshots/places.png)은 최종 시연 환경의 Chrome에서 캡처했다. 최종 제출 파일 검증에는 자동화 테스트와 실제 MySQL 복원 결과를 사용했다.
+
+## 2026-12-09 소스 정리 후 회귀 검증
+
+Java 17에서 `gradlew.bat --offline --no-daemon clean build`가 성공했다. JUnit/Spring 테스트 258개와 저장 코스 지도 Node.js 테스트 3개가 통과했다. Java 테스트 수는 정리된 기능의 전용 테스트 한 건이 빠지면서 줄었다. 위 MySQL 복원 결과는 기존 검증 기록이다.
