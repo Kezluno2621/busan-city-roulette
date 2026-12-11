@@ -40,3 +40,11 @@ Kakao Local API는 출발지 검색에 사용합니다. 시연에서는 `LOCATIO
 - [테스트 결과](submission/TEST-RESULTS.md)
 
 Java 17에서 `gradlew.bat --offline clean build`로 JUnit/Spring 테스트 258개를 확인했습니다. Gradle 배포본과 의존성이 캐시되지 않은 PC에서는 첫 실행 때 인터넷 연결이 필요합니다.
+
+## 회고와 후속 개발
+
+위의 기능과 제출 자료는 기말 프로젝트에서 구현하고 검증한 범위입니다. 여행 진행과 장소별 기록 연결, 실제 교통 안내와 시뮬레이션 연동은 향후 개발 항목입니다.
+
+- [프로젝트 회고록](docs/RETROSPECTIVE.md)
+- [향후 개선 로드맵](docs/ROADMAP.md)
+- [GitHub Issues](https://github.com/Kezluno2621/busan-city-roulette/issues)
